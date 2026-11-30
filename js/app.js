@@ -146,6 +146,8 @@ const App = {
         NavScroll.init();
         Search.init();
         Search.renderRecent();
+        Modals.init();
+        Rails.init();
         InfiniteScroll.init();
         ContinueWatch.render();
         FilterPanel.initGenres();
@@ -431,43 +433,131 @@ const Search = {
         const input = document.getElementById('search-input');
         const drop = document.getElementById('search-dropdown');
         if (!input || !drop) return;
+
         let debounce;
         input.addEventListener('input', e => {
             clearTimeout(debounce);
             const q = e.target.value.trim();
-            if (q.length > 2) {
-                debounce = setTimeout(async () => {
-                    const data = await API.fetch(`${CONFIG.BASE}/search/multi?api_key=${CONFIG.API_KEY}&query=${encodeURIComponent(q)}`);
-                    if (data && data.results) {
-                        const items = data.results.filter(i => i.poster_path).slice(0, 6);
-                        document.getElementById('sdrop-results').innerHTML = items.length
-                            ? items.map(i => {
-                                const t = i.title || i.name || '';
-                                return `<div class="sdrop-item" onclick="Search.commit('${Utils.attr(t)}')">
-                                    <img class="sdrop-img" src="${CONFIG.W500 + i.poster_path}" alt="${Utils.esc(t)}" loading="lazy"/>
-                                    <div class="sdrop-info">
-                                        <div class="sdrop-title">${Utils.esc(t)}</div>
-                                        <div class="sdrop-meta">
-                                            <span class="sdrop-type">${Utils.esc(i.media_type || 'movie')}</span>
-                                            <span><i class="fas fa-star" style="color:var(--amber);font-size:11px"></i> ${Utils.rating(i.vote_average)}</span>
-                                        </div>
-                                    </div>
-                                </div>`;
-                            }).join('')
-                            : `<div class="sdrop-item" style="cursor:default;color:var(--text-tertiary)">No matches</div>`;
-                        drop.classList.add('active');
-                    }
-                }, 280);
-            } else { drop.classList.remove('active'); }
+            if (!q) { drop.classList.remove('active'); return; }
+            if (q.length < 2) return;
+            debounce = setTimeout(async () => {
+                const data = await API.fetch(`${CONFIG.BASE}/search/multi?api_key=${CONFIG.API_KEY}&query=${encodeURIComponent(q)}`);
+                // Ignore a response that arrived after the field changed again.
+                if (!data || !data.results) return;
+                if (document.getElementById('search-input').value.trim() !== q) return;
+                const items = data.results.filter(i => i.poster_path).slice(0, 6);
+                document.getElementById('sdrop-results').innerHTML = items.length
+                    ? items.map(i => {
+                        const t = i.title || i.name || '';
+                        return `<div class="sdrop-item" role="option" onclick="Search.commit('${Utils.attr(t)}')">
+                            <img class="sdrop-img" src="${CONFIG.W500 + i.poster_path}" alt="" loading="lazy"/>
+                            <div class="sdrop-info">
+                                <div class="sdrop-title">${Utils.esc(t)}</div>
+                                <div class="sdrop-meta">
+                                    <span class="sdrop-type">${Utils.esc(i.media_type || 'movie')}</span>
+                                    <span><i class="fas fa-star" style="color:var(--amber);font-size:11px"></i> ${Utils.rating(i.vote_average)}</span>
+                                </div>
+                            </div>
+                        </div>`;
+                    }).join('')
+                    : '';
+                Search.syncSections();
+                Search.position();
+                drop.classList.add('active');
+            }, 280);
         });
-        input.addEventListener('focus', () => { Search.renderRecent(); drop.classList.add('active'); });
+
+        input.addEventListener('focus', () => {
+            Search.renderRecent();
+            Search.syncSections();
+            Search.position();
+            if (document.getElementById('sdrop-results').children.length || document.getElementById('sdrop-recent').children.length) {
+                drop.classList.add('active');
+            }
+        });
+
         document.addEventListener('click', e => { if (!e.target.closest('.search-wrap')) drop.classList.remove('active'); });
-        input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); Search.execute(); } });
-        input.addEventListener('keyup', e => { if (e.key === 'Escape') drop.classList.remove('active'); });
+        input.addEventListener('keydown', e => {
+            if (e.key === 'Enter') { e.preventDefault(); Search.execute(); }
+            if (e.key === 'Escape') { e.preventDefault(); drop.classList.remove('active'); input.blur(); }
+        });
         const go = document.getElementById('search-go');
         if (go) { go.addEventListener('click', () => Search.execute()); go.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); Search.execute(); } }); }
+
+        // The bar widens on focus; re-measure once that transition settles.
+        const bar = document.querySelector('.search-bar');
+        if (bar) bar.addEventListener('transitionend', () => { if (drop.classList.contains('active')) Search.position(); });
+        window.addEventListener('resize', Search.reposition, { passive: true });
+        window.addEventListener('scroll', Search.reposition, { passive: true });
+        if (window.visualViewport) window.visualViewport.addEventListener('resize', Search.reposition, { passive: true });
+
         Search.initVoice();
     },
+
+    /* Every open/close must leave the panel fully inside the viewport and
+       below (or above) the input, never on top of it. */
+    position() {
+        const wrap = document.getElementById('main-search-wrap');
+        const drop = document.getElementById('search-dropdown');
+        if (!wrap || !drop) return;
+        const bar = wrap.querySelector('.search-bar');
+        if (!bar) return;
+
+        const br = bar.getBoundingClientRect();
+        if (!br.width || !br.height) return; // hidden (mobile panel closed)
+
+        const wr = wrap.getBoundingClientRect();
+        // visualViewport follows the on-screen keyboard and pinch-zoom; the
+        // layout viewport does not. Fall back to it where unsupported.
+        const vv = window.visualViewport;
+        const vw = vv ? Math.round(vv.width) : document.documentElement.clientWidth;
+        const vh = vv ? Math.round(vv.height) : window.innerHeight;
+        const gap = 8;
+        const edge = 12;
+
+        const width = Math.min(420, Math.max(240, vw - edge * 2));
+        let left = Math.round(br.right - wr.left - width);
+        left = Math.max(Math.round(edge - wr.left), Math.min(left, Math.round(vw - edge - width - wr.left)));
+
+        drop.style.width = width + 'px';
+        drop.style.left = left + 'px';
+        drop.style.right = 'auto';
+
+        const spaceBelow = vh - br.bottom - gap - edge;
+        const spaceAbove = br.top - gap - edge;
+        const wanted = Math.min(460, Math.round(vh * 0.62));
+
+        if (spaceBelow < 200 && spaceAbove > spaceBelow) {
+            drop.style.top = 'auto';
+            drop.style.bottom = Math.round(wr.height - (br.top - wr.top)) + gap + 'px';
+            drop.style.maxHeight = Math.max(120, Math.min(wanted, spaceAbove)) + 'px';
+        } else {
+            drop.style.bottom = 'auto';
+            drop.style.top = Math.round(br.bottom - wr.top) + gap + 'px';
+            drop.style.maxHeight = Math.max(120, Math.min(wanted, spaceBelow)) + 'px';
+        }
+    },
+
+    reposition() {
+        const drop = document.getElementById('search-dropdown');
+        if (drop && drop.classList.contains('active')) Search.position();
+    },
+
+    /* Hide section headings that have nothing under them; hide an empty panel. */
+    syncSections() {
+        const results = document.getElementById('sdrop-results');
+        const recent = document.getElementById('sdrop-recent');
+        const rw = document.getElementById('sdrop-results-wrap');
+        const pw = document.getElementById('sdrop-recent-wrap');
+        const hasResults = !!(results && results.children.length);
+        const hasRecent = !!(recent && recent.children.length);
+        if (rw) rw.hidden = !hasResults;
+        if (pw) pw.hidden = !hasRecent;
+        const drop = document.getElementById('search-dropdown');
+        if (drop) drop.classList.toggle('is-empty', !hasResults && !hasRecent);
+        return hasResults || hasRecent;
+    },
+
     execute() { const q = document.getElementById('search-input').value.trim(); if (q) Search.commit(q); },
     commit(q, fromUrl = false) {
         State.isSearch = true; State.isWatchlistView = false; State.query = q;
@@ -487,6 +577,7 @@ const Search = {
     renderRecent() {
         const host = document.getElementById('sdrop-recent'); if (!host) return;
         host.innerHTML = State.searches.map(q => `<span class="sdrop-pill" onclick="Search.commit('${Utils.attr(q)}')"><i class="fas fa-history"></i> ${Utils.esc(q)}</span>`).join('');
+        Search.syncSections();
     },
     initVoice() {
         const btn = document.getElementById('voice-btn');
@@ -747,18 +838,48 @@ const HomeRows = {
 
 /* ----------------------------------------------------------------- MODALS */
 const Modals = {
+    _token: 0,
+
+    /* Scroll locking that does not make the page jump when the scrollbar goes. */
+    _lockScroll() {
+        const sbw = window.innerWidth - document.documentElement.clientWidth;
+        document.body.style.overflow = 'hidden';
+        if (sbw > 0) {
+            document.body.style.paddingRight = sbw + 'px';
+            const nav = document.getElementById('navbar');
+            if (nav) nav.style.paddingRight = `calc(var(--page-pad) + ${sbw}px)`;
+        }
+    },
+    _unlockScroll() {
+        document.body.style.overflow = '';
+        document.body.style.paddingRight = '';
+        const nav = document.getElementById('navbar');
+        if (nav) nav.style.paddingRight = '';
+    },
+
+    init() {
+        const veil = document.getElementById('modal-veil');
+        if (veil) veil.addEventListener('click', e => { if (e.target === veil) Modals.closeAll(); });
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Escape') return;
+            const v = document.getElementById('modal-veil');
+            if (v && v.classList.contains('open')) { e.preventDefault(); Modals.closeAll(); }
+        });
+    },
+
     closeAll() {
         clearTimeout(Player._timer);
+        Modals._token++;
         const veil = document.getElementById('modal-veil');
         const qv = document.getElementById('qv-box');
         const fv = document.getElementById('fv-box');
         const frame = document.getElementById('main-player');
-        if (veil) veil.classList.remove('open');
+        if (veil) veil.classList.remove('open', 'fv-open');
         if (qv) qv.style.display = 'none';
         if (fv) { fv.style.display = 'none'; fv.scrollTop = 0; }
         if (frame) frame.src = 'about:blank';
         State.activeUrl = '';
-        document.body.style.overflow = '';
+        Modals._unlockScroll();
     },
     async openQuick(id, type) {
         Utils.progress(true);
@@ -780,15 +901,19 @@ const Modals = {
             State.activeId = id; State.activeType = type; State.activeData = data;
             document.getElementById('fv-box').style.display = 'none';
             document.getElementById('qv-box').style.display = 'flex';
-            document.getElementById('modal-veil').classList.add('open');
-            document.body.style.overflow = 'hidden';
+            const veil = document.getElementById('modal-veil');
+            veil.classList.remove('fv-open');
+            veil.classList.add('open');
+            Modals._lockScroll();
         } else Utils.toast('Could not load details', 'error');
         Utils.progress(false);
     },
     async openFull(id, type) {
         Utils.progress(true);
+        const token = ++Modals._token;
         State.activeId = id; State.activeType = type; State.activeServer = 0;
         const data = await API.fetch(`${CONFIG.BASE}/${type}/${id}?api_key=${CONFIG.API_KEY}&append_to_response=credits,similar`);
+        if (token !== Modals._token) return; // a newer request superseded this one
         if (data) {
             State.activeData = data;
             document.getElementById('fv-poster').src = data.poster_path ? CONFIG.W500 + data.poster_path : CONFIG.PLACEHOLDER;
@@ -834,8 +959,13 @@ const Modals = {
             const fvBox = document.getElementById('fv-box');
             fvBox.style.display = 'block';
             fvBox.scrollTop = 0;
-            document.getElementById('modal-veil').classList.add('open');
-            document.body.style.overflow = 'hidden';
+            const title = data.title || data.name || '';
+            const year = Utils.year(data.release_date || data.first_air_date);
+            const tbTitle = document.getElementById('fv-topbar-title');
+            if (tbTitle) tbTitle.textContent = year ? `${title} · ${year}` : title;
+            const veil = document.getElementById('modal-veil');
+            veil.classList.add('open', 'fv-open');
+            Modals._lockScroll();
 
             Player.initControls();
             Player.loadVideo();
@@ -852,6 +982,98 @@ const FVTabs = {
         if (el) el.classList.add('active');
         const pane = document.getElementById(`tab-${tab}`);
         if (pane) pane.classList.add('active');
+
+        const box = document.getElementById('fv-box');
+        if (!box || !pane) return;
+
+        // A new pane always starts at its first card.
+        pane.querySelectorAll('.hz-people, .hz-related, .hz-row').forEach(r => { r.scrollLeft = 0; });
+
+        // If the pane cannot be seen from where the tabs are, bring it into view.
+        const tabs = el && el.closest ? el.closest('.fv-tabs') : null;
+        if (!tabs) return;
+        const bb = box.getBoundingClientRect();
+        const pb = pane.getBoundingClientRect();
+        const bar = document.querySelector('.fv-topbar');
+        const pad = (bar ? bar.offsetHeight : 0) + 12;
+        if (pb.bottom > bb.bottom - 16 || pb.top < bb.top + pad) {
+            const target = box.scrollTop + (tabs.getBoundingClientRect().top - bb.top) - pad;
+            box.scrollTop = Math.max(0, target);
+        }
+    }
+};
+
+/* ------------------------------------------------------------------ RAILS */
+/* Horizontal rows must scroll with a mouse wheel, a drag, or arrow keys —
+   not only with a trackpad swipe. */
+const Rails = {
+    selector: '.hz-row, .hz-people, .hz-related, .ott-scroll, .mood-bar, .continue-row',
+
+    init() {
+        Rails.wireAll();
+        if (typeof MutationObserver === 'undefined') return;
+        let queued = false;
+        const obs = new MutationObserver(() => {
+            if (queued) return;
+            queued = true;
+            setTimeout(() => { queued = false; Rails.wireAll(); }, 150);
+        });
+        obs.observe(document.body, { childList: true, subtree: true });
+    },
+
+    wireAll() {
+        document.querySelectorAll(Rails.selector).forEach(el => Rails.wire(el));
+    },
+
+    wire(el) {
+        if (el.dataset.railWired) return;
+        el.dataset.railWired = '1';
+        if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+
+        el.addEventListener('wheel', e => {
+            if (el.scrollWidth <= el.clientWidth + 2) return;
+            if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return; // real horizontal gesture
+            e.preventDefault();
+            el.scrollLeft += e.deltaY;
+        }, { passive: false });
+
+        let down = false, startX = 0, startLeft = 0, moved = false;
+
+        el.addEventListener('pointerdown', e => {
+            if (e.pointerType === 'touch' || e.button !== 0) return;
+            if (el.scrollWidth <= el.clientWidth + 2) return;
+            down = true; moved = false; startX = e.clientX; startLeft = el.scrollLeft;
+            el.classList.add('rail-dragging');
+        });
+
+        el.addEventListener('pointermove', e => {
+            if (!down) return;
+            const dx = e.clientX - startX;
+            if (Math.abs(dx) > 4) moved = true;
+            el.scrollLeft = startLeft - dx;
+        });
+
+        const release = () => {
+            if (!down) return;
+            down = false;
+            el.classList.remove('rail-dragging');
+            if (!moved) return;
+            // Swallow the click that follows a drag so cards do not open by accident.
+            const kill = ev => { ev.preventDefault(); ev.stopPropagation(); el.removeEventListener('click', kill, true); };
+            el.addEventListener('click', kill, true);
+            setTimeout(() => el.removeEventListener('click', kill, true), 0);
+        };
+        el.addEventListener('pointerup', release);
+        el.addEventListener('pointercancel', release);
+        el.addEventListener('pointerleave', release);
+
+        el.addEventListener('keydown', e => {
+            if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+            if (el.scrollWidth <= el.clientWidth + 2) return;
+            e.preventDefault();
+            const step = Math.max(160, Math.round(el.clientWidth * 0.8));
+            el.scrollLeft += e.key === 'ArrowRight' ? step : -step;
+        });
     }
 };
 
@@ -907,7 +1129,8 @@ const Player = {
         State.activeUrl = url;
         // Blank first: unmounts the previous provider page (and its audio) at once.
         try { frame.src = 'about:blank'; } catch (e) { /* noop */ }
-        requestAnimationFrame(() => { frame.src = url; });
+        // A timeout rather than rAF: a background/offscreen tab must still load.
+        setTimeout(() => { try { frame.src = url; } catch (e) { /* noop */ } }, 16);
         const open = document.getElementById('player-open');
         if (open) open.dataset.url = url;
         Player.armWatchdog();
@@ -946,9 +1169,14 @@ const Player = {
             if (tr) {
                 Player.setFrame(`https://www.youtube.com/embed/${tr.key}?autoplay=1&rel=0`);
                 document.getElementById('qv-box').style.display = 'none';
-                document.getElementById('fv-box').style.display = 'block';
-                document.getElementById('modal-veil').classList.add('open');
-                document.body.style.overflow = 'hidden';
+                const fv = document.getElementById('fv-box');
+                fv.style.display = 'block';
+                fv.scrollTop = 0;
+                const tt = document.getElementById('fv-topbar-title');
+                if (tt) tt.textContent = ((State.activeData && (State.activeData.title || State.activeData.name)) || 'Trailer') + ' · Trailer';
+                const veil = document.getElementById('modal-veil');
+                veil.classList.add('open', 'fv-open');
+                Modals._lockScroll();
             } else Utils.toast('No trailer available', 'error');
         } else Utils.toast('No trailer available', 'error');
     }

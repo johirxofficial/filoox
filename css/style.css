@@ -1,6 +1,6 @@
 /* ==========================================================================
    FilooX — a late-night film archive
-   Global stylesheet · v1.4.0
+   Global stylesheet · v1.4.4
    Direction: warm ink, paper type, tungsten amber. Serif titles, quiet chrome,
    one bright element per screen, a film-perforation rule as the signature.
    Sections: tokens · base · utilities · chrome · notifications · platforms ·
@@ -136,9 +136,10 @@ ul, ol { list-style: none; }
 img { display: block; max-width: 100%; }
 iframe { border: 0; }
 button, input, select, textarea { font: inherit; color: inherit; }
-button { cursor: pointer; background: none; border: none; }
+button { cursor: pointer; background: none; border: none; touch-action: manipulation; }
 :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: var(--r-xs); }
 ::selection { background: var(--amber); color: var(--ink-950); }
+[hidden] { display: none !important; }
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: var(--ink-950); }
@@ -234,8 +235,9 @@ button { cursor: pointer; background: none; border: none; }
 .nav-btn .badge-count { background: var(--ink-600); color: var(--paper-200); font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: var(--r-xs); font-variant-numeric: tabular-nums; }
 
 /* Search */
-.search-wrap { position: relative; }
+.search-wrap { position: relative; min-width: 0; }
 .search-bar {
+    position: relative; z-index: 2;
     display: flex; align-items: center; gap: 9px;
     background: var(--ink-800);
     border: 1px solid var(--line-1);
@@ -253,16 +255,23 @@ button { cursor: pointer; background: none; border: none; }
 .search-icon-btn:hover, .voice-btn:hover { color: var(--paper-100); }
 .voice-btn.recording { color: var(--alert); }
 
+/* The dropdown is clamped to the viewport by Search.position() in app.js.
+   The CSS numbers below are only the fallback if that script has not run. */
 .search-dropdown {
-    position: absolute; top: calc(100% + 8px); right: 0;
-    width: 100%; min-width: 400px;
+    position: absolute; top: calc(100% + 8px); left: auto; right: 0;
+    width: 400px; min-width: 0; max-width: calc(100vw - 24px);
+    max-height: min(64vh, 460px);
+    overflow-y: auto; overflow-x: hidden;
+    overscroll-behavior: contain;
     background: var(--ink-800);
     border: 1px solid var(--line-2);
     border-radius: var(--r-lg);
     box-shadow: var(--shadow-lg);
-    z-index: 5001; display: none; flex-direction: column; overflow: hidden;
+    z-index: 5001; display: none; flex-direction: column;
 }
 .search-dropdown.active { display: flex; }
+.search-dropdown.is-empty { display: none !important; }
+.sdrop-section + .sdrop-section { border-top: 1px solid var(--line-1); }
 .sdrop-label { padding: 12px 16px 6px; font-size: 11.5px; font-weight: 500; color: var(--paper-500); }
 .sdrop-item { display: flex; align-items: center; gap: 12px; padding: 9px 16px; cursor: pointer; border-top: 1px solid var(--line-1); transition: background var(--t-snap); }
 .sdrop-item:hover { background: rgba(244, 238, 228, 0.04); }
@@ -858,14 +867,17 @@ button { cursor: pointer; background: none; border: none; }
 }
 .modal-veil.open { display: flex; opacity: 1; }
 .modal-x-btn {
-    position: absolute; top: 18px; right: 18px; z-index: 8010;
-    width: 40px; height: 40px; border-radius: var(--r-md);
-    background: var(--ink-800); border: 1px solid var(--line-2);
-    color: var(--paper-200); font-size: 15px;
+    position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; z-index: 8010;
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--ink-750); border: 1px solid var(--line-2);
+    color: var(--paper-100); font-size: 16px;
     display: flex; align-items: center; justify-content: center;
+    box-shadow: var(--shadow-md);
     transition: var(--t-fast);
 }
-.modal-x-btn:hover { color: var(--paper-100); border-color: var(--line-3); }
+.modal-x-btn:hover { color: var(--paper-100); border-color: var(--line-3); background: var(--ink-700); }
+/* The full view carries its own sticky toolbar; the floating X would sit on the video. */
+#modal-veil.fv-open .modal-x-btn { display: none; }
 
 .qv-box {
     background: var(--ink-850);
@@ -921,6 +933,7 @@ button { cursor: pointer; background: none; border: none; }
     width: 100%; height: 100%;
     background: var(--ink-900);
     display: none; overflow-y: auto; overflow-x: hidden; position: relative;
+    overscroll-behavior: contain;
     transform: translateY(18px); transition: transform 300ms var(--ease);
 }
 .modal-veil.open .fv-box { transform: translateY(0); }
@@ -931,7 +944,38 @@ button { cursor: pointer; background: none; border: none; }
     -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 100%);
     z-index: -1; filter: blur(40px); pointer-events: none;
 }
-.fv-content { max-width: 1400px; margin: 0 auto; padding: 30px var(--page-pad) 56px; }
+
+/* Sticky toolbar: the full view always shows where you are and how to leave. */
+.fv-topbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; gap: 10px;
+    min-height: 58px; padding: 0 14px;
+    padding-top: env(safe-area-inset-top);
+    background: var(--bg-glass);
+    backdrop-filter: blur(16px) saturate(120%);
+    -webkit-backdrop-filter: blur(16px) saturate(120%);
+    border-bottom: 1px solid var(--line-1);
+}
+.fv-topbar-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 40px; min-width: 40px; padding: 0 12px;
+    border-radius: var(--r-md); border: 1px solid var(--line-1);
+    background: var(--ink-800); color: var(--paper-200);
+    font-size: 13px; font-weight: 500;
+    transition: var(--t-fast); flex-shrink: 0;
+}
+.fv-topbar-btn:hover { border-color: var(--line-3); color: var(--paper-100); background: var(--ink-750); }
+.fv-topbar-btn i { font-size: 13px; }
+.fv-topbar-title {
+    flex: 1 1 auto; min-width: 0;
+    font-size: 13.5px; font-weight: 500; color: var(--paper-300);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    padding: 0 4px;
+}
+.fv-topbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.fv-topbar-actions .fv-topbar-btn { width: 40px; padding: 0; }
+
+.fv-content { max-width: 1400px; margin: 0 auto; padding: 16px var(--page-pad) 56px; }
 
 .player-wrapper {
     position: relative; width: 100%; aspect-ratio: 16 / 9;
@@ -974,7 +1018,10 @@ button { cursor: pointer; background: none; border: none; }
 .player-note a, .player-note button { color: var(--paper-300); text-decoration: underline; text-underline-offset: 3px; }
 .player-note a:hover, .player-note button:hover { color: var(--amber-bright); }
 
-.fv-info-grid { display: grid; grid-template-columns: 240px 1fr; gap: 40px; margin-bottom: 40px; }
+/* minmax(0,1fr) + min-width:0 are required: without them the cast/similar
+   rails stretch their grid track instead of scrolling inside it. */
+.fv-info-grid { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; margin-bottom: 40px; }
+.fv-info-grid > * { min-width: 0; }
 .fv-poster { width: 100%; border-radius: var(--r-md); border: 1px solid var(--line-1); }
 .fv-title { font-family: var(--font-display); font-size: 38px; font-weight: 500; line-height: 1.06; margin-bottom: 14px; letter-spacing: -0.025em; color: var(--paper-100); }
 .fv-meta { display: flex; flex-wrap: wrap; gap: 12px; color: var(--paper-400); font-size: 13.5px; margin-bottom: 18px; align-items: center; font-variant-numeric: tabular-nums; }
@@ -987,7 +1034,7 @@ button { cursor: pointer; background: none; border: none; }
 .fv-tab:hover { color: var(--paper-200); }
 .fv-tab.active { color: var(--paper-100); }
 .fv-tab.active::after { content: ''; position: absolute; bottom: -1px; left: 12px; right: 12px; height: 2px; background: var(--amber); border-radius: 2px; }
-.fv-tab-pane { display: none; }
+.fv-tab-pane { display: none; min-width: 0; max-width: 100%; }
 .fv-tab-pane.active { display: block; }
 
 .social-bar { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
@@ -1009,6 +1056,30 @@ button { cursor: pointer; background: none; border: none; }
 .person-role { font-size: 10.5px; color: var(--paper-500); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hz-related { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 12px; scrollbar-width: none; }
 .hz-related::-webkit-scrollbar { display: none; }
+
+/* Rails must be scrollable with a mouse, not only by trackpad or touch. */
+.hz-row, .hz-people, .hz-related, .ott-scroll, .mood-bar, .continue-row { cursor: grab; }
+.hz-row.rail-dragging, .hz-people.rail-dragging, .hz-related.rail-dragging,
+.ott-scroll.rail-dragging, .mood-bar.rail-dragging, .continue-row.rail-dragging { cursor: grabbing; }
+.hz-row.rail-dragging *, .hz-people.rail-dragging *, .hz-related.rail-dragging *,
+.ott-scroll.rail-dragging *, .mood-bar.rail-dragging *, .continue-row.rail-dragging * { pointer-events: none; }
+.hz-row:focus-visible, .hz-people:focus-visible, .hz-related:focus-visible,
+.ott-scroll:focus-visible, .mood-bar:focus-visible { outline: 2px solid var(--amber-line); outline-offset: 3px; border-radius: var(--r-sm); }
+
+@media (hover: hover) and (pointer: fine) {
+    .hz-row, .hz-people, .hz-related, .ott-scroll, .mood-bar { scrollbar-width: thin; scrollbar-color: var(--ink-600) transparent; }
+    .hz-row::-webkit-scrollbar, .hz-people::-webkit-scrollbar, .hz-related::-webkit-scrollbar,
+    .ott-scroll::-webkit-scrollbar, .mood-bar::-webkit-scrollbar { display: block; height: 6px; }
+    .hz-row::-webkit-scrollbar-track, .hz-people::-webkit-scrollbar-track, .hz-related::-webkit-scrollbar-track,
+    .ott-scroll::-webkit-scrollbar-track, .mood-bar::-webkit-scrollbar-track { background: transparent; }
+    .hz-row::-webkit-scrollbar-thumb, .hz-people::-webkit-scrollbar-thumb, .hz-related::-webkit-scrollbar-thumb,
+    .ott-scroll::-webkit-scrollbar-thumb, .mood-bar::-webkit-scrollbar-thumb {
+        background: var(--ink-600); border-radius: 999px; border: none;
+    }
+    .hz-row::-webkit-scrollbar-thumb:hover, .hz-people::-webkit-scrollbar-thumb:hover,
+    .hz-related::-webkit-scrollbar-thumb:hover, .ott-scroll::-webkit-scrollbar-thumb:hover,
+    .mood-bar::-webkit-scrollbar-thumb:hover { background: var(--paper-500); }
+}
 .related-card { flex-shrink: 0; width: 140px; cursor: pointer; }
 .related-card:hover img { border-color: var(--line-3); }
 .related-card img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: var(--r-md); background: var(--ink-800); border: 1px solid var(--line-1); transition: border-color var(--t-fast); }
@@ -1179,7 +1250,7 @@ img, iframe, video, svg { max-width: 100%; }
 
 /* ------------------------------------------------------------- RESPONSIVE */
 @media (max-width: 1200px) {
-    .fv-info-grid { grid-template-columns: 210px 1fr; gap: 32px; }
+    .fv-info-grid { grid-template-columns: 210px minmax(0, 1fr); gap: 32px; }
     .hero-title { font-size: clamp(2rem, 3.6vw, 3.2rem); }
 }
 @media (max-width: 1024px) {
@@ -1191,7 +1262,7 @@ img, iframe, video, svg { max-width: 100%; }
     .hero-content { padding: 32px 30px; }
 }
 @media (max-width: 992px) {
-    .fv-info-grid { grid-template-columns: 1fr; }
+    .fv-info-grid { grid-template-columns: minmax(0, 1fr); }
     .fv-poster { display: none; }
     .fv-title { font-size: 30px; }
     .qv-poster-col { width: 220px; }
@@ -1239,14 +1310,27 @@ img, iframe, video, svg { max-width: 100%; }
     .notif-close { display: none; }
     .notif-foot { padding: 9px 9px calc(9px + env(safe-area-inset-bottom)); }
 
-    .search-wrap.mobile-open { position: static; }
-    .search-wrap.mobile-open .search-bar {
-        display: flex; position: absolute; top: calc(100% + 8px); right: 0;
-        width: calc(100vw - 32px); max-width: calc(100vw - 32px);
-        background: var(--ink-800); border: 1px solid var(--line-2);
-        border-radius: var(--r-md); box-shadow: var(--shadow-lg);
+    /* Search becomes a panel anchored under the navbar, in its own layer.
+       The input keeps its own box, so the results can never cover what you type. */
+    .search-wrap { display: none; }
+    .search-wrap.mobile-open {
+        display: block;
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 12px;
+        right: 12px;
+        width: auto;
+        z-index: 5100;
     }
-    .search-wrap.mobile-open .search-dropdown { right: 0; width: calc(100vw - 32px); min-width: auto; }
+    .search-wrap.mobile-open .search-bar {
+        display: flex;
+        position: relative;
+        width: 100%; max-width: none;
+        background: var(--ink-800); border: 1px solid var(--line-2);
+        border-radius: var(--r-md); box-shadow: var(--shadow-md);
+    }
+    .search-wrap.mobile-open .search-bar:focus-within { width: 100%; }
+    .search-wrap.mobile-open .search-dropdown { width: 100%; max-width: none; }
 
     .ott-section { padding-top: calc(var(--nav-h) + 10px); }
     .hero-section { padding: 0 var(--page-pad); margin-bottom: 28px; }
@@ -1291,7 +1375,11 @@ img, iframe, video, svg { max-width: 100%; }
     .qv-actions { flex-wrap: wrap; }
     .btn-qv-play, .btn-qv-trailer { flex: 1 1 auto; justify-content: center; }
 
-    .fv-content { padding: 20px var(--page-pad) 44px; }
+    .fv-content { padding: 14px var(--page-pad) 44px; }
+    .fv-topbar { min-height: 56px; padding: 0 10px; padding-top: env(safe-area-inset-top); gap: 8px; }
+    .fv-back-label { display: none; }
+    .fv-topbar-btn { padding: 0; width: 40px; height: 40px; }
+    .fv-topbar-title { font-size: 12.5px; }
     .fv-title { font-size: 25px; }
     .fv-desc { font-size: 14px; }
     .player-wrapper { border-radius: var(--r-md); }

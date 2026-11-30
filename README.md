@@ -2,7 +2,7 @@
 
 A movie & TV **discovery** front-end: browse what's new and what's good, add to a list, and press play. Plain HTML, CSS and JavaScript — no build step, no framework, nothing to install.
 
-> **Version:** 1.4.0 · **Data:** The Movie Database (TMDB) · **Playback:** six third-party embed providers
+> **Version:** 1.4.4 · **Data:** The Movie Database (TMDB) · **Playback:** six third-party embed providers
 
 ---
 
@@ -155,7 +155,7 @@ Then open `http://localhost:8080`.
 | Colour, type, spacing | `css/style.css` → `:root` |
 | Canonical domain, OG image | `<head>` of each page |
 
-**Cache busting:** assets are referenced as `css/style.css?v=1.4.0` and `js/*.js?v=1.4.0`. Bump that query in every HTML file (and `FIL.VERSION`) whenever you edit CSS or JS — both Apache and the Cloudflare `_headers` file cache them for a year.
+**Cache busting:** assets are referenced as `css/style.css?v=1.4.4` and `js/*.js?v=1.4.4`. Bump that query in every HTML file (and `FIL.VERSION`) whenever you edit CSS or JS — both Apache and the Cloudflare `_headers` file cache them for a year.
 
 ### Before going live
 
@@ -182,6 +182,15 @@ Server tabs, episode inputs, language tabs and notification rows all use `min-wi
 ---
 
 ## Changelog
+
+### 1.4.4
+- **Search panel:** the suggestion list is now measured in JavaScript against the real viewport, so it can never sit on top of the input. It opens directly under the bar with an 8 px gap, right-aligns to it, clamps to the screen edges, shrinks its height to the space available, and flips above the bar when there is no room below. On phones the whole search field slides out under the navbar as its own panel, and a tap outside or Escape closes it.
+- **Search details:** empty "Quick results" / "Recent searches" headings are hidden, an empty panel no longer opens, stale responses from an earlier keystroke are discarded, and the list re-measures when the bar finishes its focus animation.
+- **Full view toolbar:** the player view now has a sticky topbar with Back, the title and year, copy-link and a 40 px close button — always visible, never underneath the video. The floating close button is hidden there.
+- **Cast / Similar:** fixed the grid track that let the rails grow to their content width. The rails now keep the column width and scroll horizontally by wheel, drag, arrow keys, or the thin trackpad-style scrollbar shown on desktop. Switching tabs brings the pane into view and resets the row to its first card.
+- **Modals:** real scroll locking with scrollbar compensation, Escape to close, backdrop click to close, re-entrancy guard for fast title switches, and the trailer now uses the same toolbar.
+- **Player:** the source loads on a timer instead of `requestAnimationFrame`, so a background tab still starts playback.
+- **Polish:** `[hidden]` now always wins, buttons use `touch-action: manipulation`, the player pane contains its own overscroll.
 
 ### 1.4.0
 - **Redesign.** New ink/paper/amber token system, Fraunces + Inter Tight, nested radii, flat logo suite, film-perforation signature rule.

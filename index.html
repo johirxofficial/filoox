@@ -49,7 +49,7 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
 
     <!-- ============================================================ Styles -->
-    <link rel="stylesheet" href="css/style.css?v=1.4.0">
+    <link rel="stylesheet" href="css/style.css?v=1.4.4">
 
     <!-- ============================================================ Structured Data -->
     <script type="application/ld+json">
@@ -123,6 +123,18 @@
         <!-- Full view / player -->
         <div class="fv-box" id="fv-box">
             <div class="fv-ambient" id="fv-ambient"></div>
+
+            <div class="fv-topbar">
+                <button type="button" class="fv-topbar-btn" onclick="Modals.closeAll()" aria-label="Close player">
+                    <i class="fas fa-arrow-left"></i><span class="fv-back-label">Back</span>
+                </button>
+                <div class="fv-topbar-title" id="fv-topbar-title">Now playing</div>
+                <div class="fv-topbar-actions">
+                    <button type="button" class="fv-topbar-btn" onclick="Utils.copyLink()" title="Copy link" aria-label="Copy link"><i class="fas fa-link"></i></button>
+                    <button type="button" class="fv-topbar-btn" onclick="Modals.closeAll()" title="Close" aria-label="Close"><i class="fas fa-times"></i></button>
+                </div>
+            </div>
+
             <div class="fv-content">
                 <div class="player-wrapper">
                     <iframe class="player-iframe" id="main-player" src="about:blank" title="Video player"
@@ -334,9 +346,9 @@
     <div id="site-footer"></div>
 
     <!-- ============================================================ Scripts -->
-    <script src="js/config.js?v=1.4.0"></script>
-    <script src="js/components.js?v=1.4.0"></script>
-    <script src="js/notifications.js?v=1.4.0"></script>
-    <script src="js/app.js?v=1.4.0"></script>
+    <script src="js/config.js?v=1.4.4"></script>
+    <script src="js/components.js?v=1.4.4"></script>
+    <script src="js/notifications.js?v=1.4.4"></script>
+    <script src="js/app.js?v=1.4.4"></script>
 </body>
 </html>

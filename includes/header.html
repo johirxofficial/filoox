@@ -28,11 +28,15 @@
                 <input id="search-input" type="search" placeholder="Search movies, shows..." autocomplete="off" aria-label="Search movies and TV shows">
                 <i class="fas fa-microphone voice-btn" id="voice-btn" title="Voice search" role="button" tabindex="0" aria-label="Voice search"></i>
             </div>
-            <div class="search-dropdown" id="search-dropdown">
-                <div class="sdrop-label">Quick results</div>
-                <div id="sdrop-results"></div>
-                <div class="sdrop-label">Recent searches</div>
-                <div class="sdrop-recent" id="sdrop-recent"></div>
+            <div class="search-dropdown" id="search-dropdown" role="listbox" aria-label="Search suggestions">
+                <div class="sdrop-section" id="sdrop-results-wrap" hidden>
+                    <div class="sdrop-label">Quick results</div>
+                    <div id="sdrop-results"></div>
+                </div>
+                <div class="sdrop-section" id="sdrop-recent-wrap" hidden>
+                    <div class="sdrop-label">Recent searches</div>
+                    <div class="sdrop-recent" id="sdrop-recent"></div>
+                </div>
             </div>
         </div>
 

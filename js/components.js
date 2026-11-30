@@ -110,9 +110,31 @@
         var btn = $('#mobile-search-toggle');
         var wrap = $('#main-search-wrap');
         if (!btn || !wrap) return;
+
+        function setOpen(open) {
+            wrap.classList.toggle('mobile-open', open);
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (open) {
+                var i = $('#search-input');
+                if (i) setTimeout(function () { i.focus(); }, 60);
+            } else {
+                var d = $('#search-dropdown');
+                if (d) d.classList.remove('active');
+            }
+        }
+
         btn.addEventListener('click', function () {
-            var openState = wrap.classList.toggle('mobile-open');
-            if (openState) { var i = $('#search-input'); if (i) setTimeout(function () { i.focus(); }, 60); }
+            setOpen(!wrap.classList.contains('mobile-open'));
+        });
+
+        // A tap anywhere else closes the panel; Escape does the same.
+        document.addEventListener('click', function (e) {
+            if (!wrap.classList.contains('mobile-open')) return;
+            if (wrap.contains(e.target) || btn.contains(e.target)) return;
+            setOpen(false);
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && wrap.classList.contains('mobile-open')) setOpen(false);
         });
     }
 
