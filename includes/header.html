@@ -1,0 +1,102 @@
+<!-- ==========================================================================
+     FilooX · Shared site header  (includes/header.html)
+     Injected into <div id="site-header"> by js/components.js
+     ========================================================================== -->
+<nav class="navbar" id="navbar" aria-label="Primary navigation">
+    <div class="nav-left">
+        <a class="logo" href="index.html" aria-label="FilooX — Home">
+            <img class="logo-mark" src="assets/logo-mark.svg" width="30" height="30" alt="FilooX logo">
+            <span class="logo-word">Filoo<b>X</b></span>
+        </a>
+
+        <div class="nav-links">
+            <a class="nav-btn" data-app-nav="home" href="index.html"><i class="fas fa-house"></i> Home</a>
+            <a class="nav-btn" data-app-nav="movie" href="index.html?type=movie">Movies</a>
+            <a class="nav-btn" data-app-nav="tv" href="index.html?type=tv">TV Shows</a>
+            <a class="nav-btn" data-app-nav="watchlist" href="index.html?mylist=1"><i class="fas fa-heart"></i> My List</a>
+        </div>
+    </div>
+
+    <div class="nav-right">
+        <button class="mobile-search-toggle" id="mobile-search-toggle" type="button" aria-label="Toggle search">
+            <i class="fas fa-search"></i>
+        </button>
+
+        <div class="search-wrap" id="main-search-wrap">
+            <div class="search-bar">
+                <i class="fas fa-search search-icon-btn" id="search-go" role="button" tabindex="0" aria-label="Search"></i>
+                <input id="search-input" type="search" placeholder="Search movies, shows..." autocomplete="off" aria-label="Search movies and TV shows">
+                <i class="fas fa-microphone voice-btn" id="voice-btn" title="Voice search" role="button" tabindex="0" aria-label="Voice search"></i>
+            </div>
+            <div class="search-dropdown" id="search-dropdown">
+                <div class="sdrop-label">Quick results</div>
+                <div id="sdrop-results"></div>
+                <div class="sdrop-label">Recent searches</div>
+                <div class="sdrop-recent" id="sdrop-recent"></div>
+            </div>
+        </div>
+
+        <button class="notif-btn" id="notif-btn" type="button" title="Notifications" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="false" aria-controls="notif-panel">
+            <i class="fas fa-bell"></i><span class="notif-badge" id="notif-badge"></span>
+        </button>
+
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
+            <i class="fas fa-bars"></i>
+        </button>
+    </div>
+</nav>
+
+<!-- Mobile drawer -->
+<div class="drawer-veil" id="drawer-veil"></div>
+<aside class="drawer" id="drawer" aria-label="Mobile menu" aria-hidden="true">
+    <div class="drawer-head">
+        <a class="logo" href="index.html" aria-label="FilooX — Home">
+            <img class="logo-mark" src="assets/logo-mark.svg" width="28" height="28" alt="FilooX logo">
+            <span class="logo-word">Filoo<b>X</b></span>
+        </a>
+        <button class="drawer-close" id="drawer-close" type="button" aria-label="Close menu"><i class="fas fa-times"></i></button>
+    </div>
+
+    <div class="drawer-section">Browse</div>
+    <a data-app-nav="home" href="index.html"><i class="fas fa-house"></i> Home</a>
+    <a data-app-nav="movie" href="index.html?type=movie"><i class="fas fa-film"></i> Movies</a>
+    <a data-app-nav="tv" href="index.html?type=tv"><i class="fas fa-tv"></i> TV Shows</a>
+    <a data-app-nav="watchlist" href="index.html?mylist=1"><i class="fas fa-heart"></i> My List</a>
+    <button class="drawer-link" id="drawer-notif" type="button"><i class="fas fa-bell"></i> Notifications <span class="drawer-notif-num" id="drawer-notif-num"></span></button>
+
+    <div class="drawer-section">Company</div>
+    <a href="about.html"><i class="fas fa-circle-info"></i> About Us</a>
+    <a href="contact.html"><i class="fas fa-envelope"></i> Contact</a>
+    <a href="faq.html"><i class="fas fa-circle-question"></i> FAQ</a>
+
+    <div class="drawer-section">Legal</div>
+    <a href="privacy-policy.html"><i class="fas fa-shield-halved"></i> Privacy Policy</a>
+    <a href="terms-of-service.html"><i class="fas fa-file-contract"></i> Terms of Service</a>
+    <a href="dmca.html"><i class="fas fa-copyright"></i> DMCA Notice</a>
+    <a href="disclaimer.html"><i class="fas fa-scale-balanced"></i> Disclaimer</a>
+</aside>
+
+<!-- ==========================================================================
+     Notification centre  (wired up by js/notifications.js)
+     Desktop: dropdown under the bell · Mobile: bottom sheet
+     ========================================================================== -->
+<div class="notif-veil" id="notif-veil"></div>
+<section class="notif-panel" id="notif-panel" role="dialog" aria-label="Notifications" aria-hidden="true">
+    <header class="notif-head">
+        <div class="notif-head-text">
+            <span class="notif-head-title"><i class="fas fa-bell"></i> Notifications</span>
+            <span class="notif-head-sub">New movies, fresh episodes &amp; trending picks</span>
+        </div>
+        <div class="notif-head-actions">
+            <button class="notif-icon-btn" id="notif-mark-all" type="button" title="Mark all as read" aria-label="Mark all as read"><i class="fas fa-check-double"></i></button>
+            <button class="notif-icon-btn" id="notif-refresh" type="button" title="Refresh" aria-label="Refresh notifications"><i class="fas fa-rotate-right"></i></button>
+            <button class="notif-icon-btn notif-close" id="notif-close" type="button" title="Close" aria-label="Close notifications"><i class="fas fa-times"></i></button>
+        </div>
+    </header>
+    <div class="notif-body" id="notif-body">
+        <div class="notif-list" id="notif-list" role="list"></div>
+    </div>
+    <footer class="notif-foot">
+        <button class="notif-foot-btn" id="notif-see-all" type="button"><i class="fas fa-fire"></i> View all new releases</button>
+    </footer>
+</section>

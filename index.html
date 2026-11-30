@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <!-- ============================================================ SEO -->
+    <title>FilooX — Watch Movies &amp; TV Shows Online Free in HD &amp; 4K</title>
+    <meta name="description" content="FilooX lets you stream thousands of movies and TV shows online for free in HD &amp; 4K. Browse trending, new releases, Bengali, Hindi, Korean dramas and web series — no sign-up, no subscription.">
+    <meta name="keywords" content="FilooX, watch movies online free, free movies, stream TV shows online, HD movies, 4K movies, Bengali movies, Hindi movies, Korean drama, web series online, watch movies without signup, free streaming site, movie streaming, TioPlay">
+    <meta name="author" content="FilooX">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="rating" content="general">
+    <meta name="theme-color" content="#0e0d0b">
+    <meta name="color-scheme" content="dark">
+    <link rel="canonical" href="https://johirxofficial.github.io/filoox/">
+
+    <!-- ============================================================ Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="FilooX">
+    <meta property="og:title" content="FilooX — Watch Movies &amp; TV Shows Online Free">
+    <meta property="og:description" content="Stream thousands of movies and TV shows online free in HD &amp; 4K. No sign-up required.">
+    <meta property="og:url" content="https://johirxofficial.github.io/filoox/">
+    <meta property="og:image" content="https://johirxofficial.github.io/filoox/assets/og-image.svg">
+    <meta property="og:image:alt" content="FilooX — Stream movies and TV shows online free">
+    <meta property="og:locale" content="en_US">
+
+    <!-- ============================================================ Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="FilooX — Watch Movies &amp; TV Shows Online Free">
+    <meta name="twitter:description" content="Stream thousands of movies and TV shows online free in HD &amp; 4K. No sign-up required.">
+    <meta name="twitter:image" content="https://johirxofficial.github.io/filoox/assets/og-image.svg">
+
+    <!-- ============================================================ Icons & Manifest -->
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="apple-touch-icon" href="assets/logo-mark.svg">
+    <link rel="manifest" href="manifest.webmanifest">
+
+    <!-- ============================================================ Preconnect -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://image.tmdb.org" crossorigin>
+    <link rel="preconnect" href="https://api.themoviedb.org" crossorigin>
+    <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+
+    <!-- ============================================================ Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+    <!-- ============================================================ Styles -->
+    <link rel="stylesheet" href="css/style.css?v=1.4.0">
+
+    <!-- ============================================================ Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://johirxofficial.github.io/filoox/#website",
+          "url": "https://johirxofficial.github.io/filoox/",
+          "name": "FilooX",
+          "description": "Stream movies and TV shows online free in HD and 4K.",
+          "inLanguage": "en",
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": { "@type": "EntryPoint", "urlTemplate": "https://johirxofficial.github.io/filoox/index.html?q={search_term_string}" },
+            "query-input": "required name=search_term_string"
+          }
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://johirxofficial.github.io/filoox/#org",
+          "name": "FilooX",
+          "url": "https://johirxofficial.github.io/filoox/",
+          "logo": "https://johirxofficial.github.io/filoox/assets/logo.svg"
+        }
+      ]
+    }
+    </script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <!-- ============================================================ PROGRESS & TOAST -->
+    <div id="progress-bar-outer"><div id="progress-bar-inner"></div></div>
+    <div class="toast-wrap" id="toast-wrap" role="status" aria-live="polite">
+        <div class="toast-inner success" id="toast-inner">
+            <i class="fas fa-check-circle toast-icon" id="toast-icon"></i>
+            <span id="toast-text">Done!</span>
+        </div>
+    </div>
+
+    <!-- ============================================================ MODALS -->
+    <div class="modal-veil" id="modal-veil" role="dialog" aria-modal="true">
+        <button class="modal-x-btn" type="button" aria-label="Close" onclick="Modals.closeAll()"><i class="fas fa-times"></i></button>
+
+        <!-- Quick view -->
+        <div class="qv-box" id="qv-box">
+            <div class="qv-layout">
+                <div class="qv-poster-col">
+                    <img alt="Poster" id="qv-img" src="">
+                    <div class="qv-poster-gradient"></div>
+                </div>
+                <div class="qv-body">
+                    <h2 class="qv-title" id="qv-title">Title</h2>
+                    <div class="qv-meta-row">
+                        <span class="qv-year" id="qv-year">2024</span>
+                        <div class="qv-rating-pill"><i class="fas fa-star"></i><span id="qv-rating">8.5</span></div>
+                    </div>
+                    <div class="qv-genres" id="qv-genres"></div>
+                    <p class="qv-desc" id="qv-desc">Overview...</p>
+                    <div class="qv-actions">
+                        <button type="button" class="btn-qv-play" id="qv-play-btn"><i class="fas fa-play"></i> Play now</button>
+                        <button type="button" class="btn-qv-trailer" id="qv-trailer-btn"><i class="fab fa-youtube"></i> Trailer</button>
+                        <button type="button" class="btn-qv-wl" id="qv-wl-btn" aria-label="Add to My List"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Full view / player -->
+        <div class="fv-box" id="fv-box">
+            <div class="fv-ambient" id="fv-ambient"></div>
+            <div class="fv-content">
+                <div class="player-wrapper">
+                    <iframe class="player-iframe" id="main-player" src="about:blank" title="Video player"
+                            allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen
+                            referrerpolicy="origin" loading="eager"></iframe>
+                </div>
+                <div class="player-controls">
+                    <div class="server-tabs" id="server-tabs" role="tablist" aria-label="Video sources"></div>
+                    <div class="ep-row" id="ep-row" style="display:none">
+                        <div class="ep-input-box"><span class="ep-label">S</span><input id="ep-season" min="1" type="number" value="1" aria-label="Season"></div>
+                        <div class="ep-input-box"><span class="ep-label">E</span><input id="ep-episode" min="1" type="number" value="1" aria-label="Episode"></div>
+                        <button type="button" class="btn-ep-play" id="btn-ep-go"><i class="fas fa-play"></i> Play</button>
+                    </div>
+                </div>
+                <p class="player-note">
+                    <span>Streams are supplied by third-party providers. Nothing loading, or the wrong audio?</span>
+                    <button type="button" onclick="Player.nextServer()">Try another source</button>
+                    <span aria-hidden="true">·</span>
+                    <button type="button" id="player-open" onclick="Player.openExternal()">Open in a new tab</button>
+                    <span id="player-slow" hidden>Still buffering — this source may be busy.</span>
+                </p>
+                <div class="fv-info-grid">
+                    <div><img alt="Poster" class="fv-poster" id="fv-poster" src=""></div>
+                    <div>
+                        <h1 class="fv-title" id="fv-title">Title</h1>
+                        <div class="fv-meta">
+                            <span id="fv-year">2024</span><span>•</span><span id="fv-runtime">2h 10m</span><span>•</span>
+                            <div class="fv-rating-pill"><i class="fas fa-star"></i><span id="fv-rating">8.5</span></div>
+                        </div>
+                        <div class="social-bar" style="margin-bottom:28px">
+                            <div class="social-btn wl" id="fv-wl-btn" role="button" tabindex="0" title="My List" aria-label="Add to My List"><i class="fas fa-plus"></i></div>
+                            <div class="social-btn" role="button" tabindex="0" onclick="Utils.copyLink()" title="Copy Link" aria-label="Copy link"><i class="fas fa-link"></i></div>
+                            <div class="social-btn twitter" role="button" tabindex="0" onclick="Utils.share('twitter')" title="Share on X" aria-label="Share on X"><i class="fab fa-x-twitter"></i></div>
+                            <div class="social-btn whatsapp" role="button" tabindex="0" onclick="Utils.share('whatsapp')" title="Share on WhatsApp" aria-label="Share on WhatsApp"><i class="fab fa-whatsapp"></i></div>
+                            <div class="social-btn facebook" role="button" tabindex="0" onclick="Utils.share('facebook')" title="Share on Facebook" aria-label="Share on Facebook"><i class="fab fa-facebook-f"></i></div>
+                        </div>
+                        <div class="fv-tabs" role="tablist">
+                            <button type="button" class="fv-tab active" data-tab="overview" onclick="FVTabs.show('overview', this)">Overview</button>
+                            <button type="button" class="fv-tab" data-tab="cast" onclick="FVTabs.show('cast', this)">Cast</button>
+                            <button type="button" class="fv-tab" data-tab="similar" onclick="FVTabs.show('similar', this)">Similar</button>
+                        </div>
+                        <div class="fv-tab-pane active" id="tab-overview"><p class="fv-desc" id="fv-desc">Description</p></div>
+                        <div class="fv-tab-pane" id="tab-cast"><div class="hz-people" id="fv-cast"></div></div>
+                        <div class="fv-tab-pane" id="tab-similar"><div class="hz-related" id="fv-related"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ HEADER (injected) -->
+    <div id="site-header"></div>
+
+    <!-- ============================================================ MAIN APP -->
+    <main id="main">
+        <div id="app-view">
+            <!-- OTT platforms -->
+            <div class="ott-section">
+                <div class="ott-label"><i class="fas fa-bolt" style="color:var(--brand-gold)"></i> Explore Platforms</div>
+                <div class="ott-scroll" id="ott-tabs"></div>
+            </div>
+
+            <!-- Hero -->
+            <div class="hero-section" id="hero-wrap">
+                <div class="hero-stage">
+                    <div class="hero-track" id="hero-track"></div>
+                    <div class="hero-controls"><div class="hero-dots" id="hero-dots"></div></div>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-bar" id="stats-bar">
+                <div class="stat-item"><span class="stat-num" id="stat-movies">1.1M+</span><span class="stat-label">Movies</span></div><div class="stat-divider"></div>
+                <div class="stat-item"><span class="stat-num" id="stat-shows">220K+</span><span class="stat-label">TV Shows</span></div><div class="stat-divider"></div>
+                <div class="stat-item"><span class="stat-num">4K</span><span class="stat-label">HDR Quality</span></div><div class="stat-divider"></div>
+                <div class="stat-item"><span class="stat-num">Free</span><span class="stat-label">No Subscription</span></div>
+            </div>
+
+            <!-- Continue watching -->
+            <div class="content-rows" id="continue-section" style="display:none">
+                <div class="row-section">
+                    <div class="section-header">
+                        <span class="section-title"><i class="fas fa-clock-rotate-left"></i> Continue Watching</span>
+                        <button type="button" class="see-all-btn" onclick="ContinueWatch.clearAll()">Clear All <i class="fas fa-trash-alt"></i></button>
+                    </div>
+                    <div class="hz-row" id="continue-row"></div>
+                </div>
+            </div>
+
+            <!-- Home rows -->
+            <div class="content-rows" id="home-rows">
+                <div class="row-section"><div class="section-header"><span class="section-title"><i class="fas fa-calendar-alt"></i> New Releases</span><button type="button" class="see-all-btn" onclick="HomeRows.seeAll('new_releases','New Releases')">See All <i class="fas fa-chevron-right"></i></button></div><div class="hz-row" id="row-new"></div></div>
+                <div class="row-section"><div class="section-header"><span class="section-title"><i class="fas fa-trophy"></i> Top Rated</span><button type="button" class="see-all-btn" onclick="HomeRows.seeAll('top_rated','Top Rated')">See All <i class="fas fa-chevron-right"></i></button></div><div class="hz-row" id="row-top"></div></div>
+
+                <!-- Featured collection -->
+                <div class="collection-banner" onclick="HomeRows.seeAll('action','Action &amp; Thriller')">
+                    <div class="collection-banner-bg" id="collection-bg"></div>
+                    <div class="collection-banner-glow"></div>
+                    <div class="collection-banner-content">
+                        <div>
+                            <div class="collection-label"><i class="fas fa-fire"></i> Featured Collection</div>
+                            <div class="collection-title">Action &amp; Thriller</div>
+                            <div class="collection-sub">Heart-pounding movies &amp; shows hand-picked for you</div>
+                        </div>
+                        <button type="button" class="collection-cta"><i class="fas fa-play"></i> Explore Now</button>
+                    </div>
+                </div>
+
+                <div class="row-section"><div class="section-header"><span class="section-title"><i class="fas fa-language"></i> Bengali Cinema</span><button type="button" class="see-all-btn" onclick="HomeRows.seeAll('bengali','Bengali Cinema')">See All <i class="fas fa-chevron-right"></i></button></div><div class="hz-row" id="row-bengali"></div></div>
+                <div class="row-section"><div class="section-header"><span class="section-title"><i class="fas fa-film"></i> Hindi Movies</span><button type="button" class="see-all-btn" onclick="HomeRows.seeAll('hindi','Hindi Movies')">See All <i class="fas fa-chevron-right"></i></button></div><div class="hz-row" id="row-hindi"></div></div>
+                <div class="row-section"><div class="section-header"><span class="section-title"><i class="fas fa-earth-asia"></i> Korean Drama</span><button type="button" class="see-all-btn" onclick="HomeRows.seeAll('korean','Korean Drama')">See All <i class="fas fa-chevron-right"></i></button></div><div class="hz-row" id="row-korean"></div></div>
+                <div class="row-section"><div class="section-header"><span class="section-title"><i class="fas fa-bolt"></i> Action &amp; Thriller</span><button type="button" class="see-all-btn" onclick="HomeRows.seeAll('action','Action &amp; Thriller')">See All <i class="fas fa-chevron-right"></i></button></div><div class="hz-row" id="row-action"></div></div>
+                <div class="row-section"><div class="section-header"><span class="section-title"><i class="fas fa-tv"></i> Popular Web Series</span><button type="button" class="see-all-btn" onclick="HomeRows.seeAll('webseries','Web Series')">See All <i class="fas fa-chevron-right"></i></button></div><div class="hz-row" id="row-web"></div></div>
+            </div>
+
+            <!-- Browse / search view -->
+            <div id="browse-view" style="display:none">
+                <div class="mood-bar" id="mood-bar">
+                    <div class="mood-chip active" data-mood="" onclick="Mood.set(this,'')">All</div>
+                    <div class="mood-chip" data-mood="action" onclick="Mood.set(this,'action')">Action</div>
+                    <div class="mood-chip" data-mood="comedy" onclick="Mood.set(this,'comedy')">Comedy</div>
+                    <div class="mood-chip" data-mood="romance" onclick="Mood.set(this,'romance')">Romance</div>
+                    <div class="mood-chip" data-mood="horror" onclick="Mood.set(this,'horror')">Horror</div>
+                    <div class="mood-chip" data-mood="scifi" onclick="Mood.set(this,'scifi')">Sci-Fi</div>
+                    <div class="mood-chip" data-mood="thriller" onclick="Mood.set(this,'thriller')">Thriller</div>
+                    <div class="mood-chip" data-mood="animation" onclick="Mood.set(this,'animation')">Animation</div>
+                    <div class="mood-chip" data-mood="documentary" onclick="Mood.set(this,'documentary')">Documentary</div>
+                    <div class="mood-chip" data-mood="family" onclick="Mood.set(this,'family')">Family</div>
+                </div>
+
+                <div class="controls-bar">
+                    <div class="controls-left">
+                        <div class="view-heading" id="view-heading"><i class="fas fa-fire"></i> Trending</div>
+                        <div class="lang-tabs">
+                            <button type="button" class="lang-btn active" onclick="App.setLang('',this)">All</button>
+                            <button type="button" class="lang-btn" onclick="App.setLang('en',this)">English</button>
+                            <button type="button" class="lang-btn" onclick="App.setLang('hi',this)">Hindi</button>
+                            <button type="button" class="lang-btn" onclick="App.setLang('bn',this)">Bengali</button>
+                            <button type="button" class="lang-btn" onclick="App.setLang('ko',this)">Korean</button>
+                        </div>
+                    </div>
+                    <div class="controls-right">
+                        <button type="button" class="ctrl-btn" id="filter-toggle-btn" onclick="FilterPanel.toggle()" title="Filters" aria-label="Filters"><i class="fas fa-sliders-h"></i></button>
+                        <button type="button" class="ctrl-btn active" id="btn-grid-view" onclick="App.setView('grid')" title="Grid view" aria-label="Grid view"><i class="fas fa-th-large"></i></button>
+                        <button type="button" class="ctrl-btn" id="btn-list-view" onclick="App.setView('list')" title="List view" aria-label="List view"><i class="fas fa-list"></i></button>
+                    </div>
+                </div>
+
+                <!-- Filter panel -->
+                <div class="filter-panel" id="filter-panel">
+                    <div class="filter-grid">
+                        <div class="filter-group">
+                            <h4>Genre</h4>
+                            <div class="genre-cloud" id="genre-cloud"></div>
+                        </div>
+                        <div class="filter-group">
+                            <h4>Release Year</h4>
+                            <div class="range-wrap">
+                                <input class="range-slider" id="filter-year" max="2030" min="1990" oninput="document.getElementById('yr-val').textContent=this.value" type="range" value="2024" aria-label="Release year">
+                                <div class="range-display"><span>1990</span><span class="range-val" id="yr-val">2024</span></div>
+                            </div>
+                        </div>
+                        <div class="filter-group">
+                            <h4>Min. Rating</h4>
+                            <div class="range-wrap">
+                                <input class="range-slider" id="filter-rating" max="10" min="0" oninput="document.getElementById('rt-val').textContent=this.value" step="0.5" type="range" value="5" aria-label="Minimum rating">
+                                <div class="range-display"><span>0</span><span class="range-val" id="rt-val">5.0</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="filter-actions">
+                        <button type="button" class="btn btn-ghost" onclick="FilterPanel.reset()">Reset Filters</button>
+                        <button type="button" class="btn btn-primary" onclick="FilterPanel.apply()">Apply Filters</button>
+                    </div>
+                </div>
+
+                <!-- Media grid -->
+                <div class="media-section">
+                    <div class="media-grid" id="media-grid"></div>
+                    <div class="load-more-area" id="load-more-area">
+                        <button type="button" class="btn-load-more" id="btn-load-more" onclick="App.loadMore()"><i class="fas fa-sync-alt"></i> Load More</button>
+                    </div>
+                    <div id="scroll-sentinel"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================================================== SEO / no-JS fallback -->
+        <noscript>
+            <section class="page-main">
+                <div class="page-container legal-card">
+                    <h1 class="page-title">FilooX — Watch Movies &amp; TV Shows Online Free</h1>
+                    <p>FilooX needs JavaScript enabled to stream movies and TV shows. Please enable JavaScript in your browser, then reload the page.</p>
+                    <ul class="footer-links">
+                        <li><a href="about.html">About FilooX</a></li>
+                        <li><a href="faq.html">FAQ &amp; Help</a></li>
+                        <li><a href="privacy-policy.html">Privacy Policy</a></li>
+                        <li><a href="terms-of-service.html">Terms of Service</a></li>
+                        <li><a href="dmca.html">DMCA Notice</a></li>
+                        <li><a href="disclaimer.html">Disclaimer</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+            </section>
+        </noscript>
+    </main>
+
+    <!-- ============================================================ FOOTER (injected) -->
+    <div id="site-footer"></div>
+
+    <!-- ============================================================ Scripts -->
+    <script src="js/config.js?v=1.4.0"></script>
+    <script src="js/components.js?v=1.4.0"></script>
+    <script src="js/notifications.js?v=1.4.0"></script>
+    <script src="js/app.js?v=1.4.0"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+# ==========================================================================
+# FilooX — Cloudflare Pages redirects
+# 200 = rewrite (URL stays clean), 301 = permanent move.
+# ==========================================================================
+
+/about                /about.html                200
+/contact              /contact.html              200
+/faq                  /faq.html                  200
+/privacy              /privacy-policy.html       200
+/privacy-policy       /privacy-policy.html       200
+/terms                /terms-of-service.html     200
+/terms-of-service     /terms-of-service.html     200
+/dmca                 /dmca.html                 200
+/disclaimer           /disclaimer.html           200
+
+/home                 /index.html                200
+/movies               /index.html?type=movie     200
+/tv                   /index.html?type=tv        200
+/my-list              /index.html?mylist=1       200
+
+# Trailing-slash variants of the same pages
+/about/               /about.html                200
+/contact/             /contact.html              200
+/faq/                 /faq.html                  200
+/privacy/             /privacy-policy.html       200
+/terms/               /terms-of-service.html     200
+/dmca/                /dmca.html                 200
+/disclaimer/          /disclaimer.html           200

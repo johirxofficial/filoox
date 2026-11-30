@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="FilooX — movies and TV, streamed free">
+  <defs>
+    <pattern id="perf" width="26" height="14" patternUnits="userSpaceOnUse">
+      <rect x="2" y="5" width="12" height="4" rx="1" fill="#F4EEE4" opacity="0.10"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="#0e0d0b"/>
+  <rect x="0" y="0" width="1200" height="630" fill="url(#perf)" opacity="0.5"/>
+  <rect x="90" y="150" width="1020" height="1" fill="#F4EEE4" opacity="0.10"/>
+
+  <g transform="translate(90,214)">
+    <rect width="104" height="104" rx="24" fill="#171512"/>
+    <rect x="0.75" y="0.75" width="102.5" height="102.5" rx="23.4" fill="none" stroke="#E2A44E" stroke-width="1.5" opacity="0.55"/>
+    <g fill="#E2A44E" opacity="0.7">
+      <rect x="13" y="24" width="6" height="10" rx="2"/>
+      <rect x="13" y="47" width="6" height="10" rx="2"/>
+      <rect x="13" y="70" width="6" height="10" rx="2"/>
+    </g>
+    <path d="M44 38.2c0-3.4 3.7-5.5 6.6-3.8l25.6 14.8c2.9 1.7 2.9 5.9 0 7.6L50.6 71.6c-2.9 1.7-6.6-.4-6.6-3.8V38.2z" fill="#F4EEE4"/>
+  </g>
+
+  <text x="228" y="300" font-family="Fraunces, Georgia, 'Times New Roman', serif" font-size="104" font-weight="500" letter-spacing="-2.5" fill="#F4EEE4">Filoo<tspan fill="#E2A44E">X</tspan></text>
+  <text x="234" y="356" font-family="'Inter Tight', 'Segoe UI', Arial, sans-serif" font-size="30" font-weight="400" fill="#B3AA9C">Thousands of films and series. No account, no noise.</text>
+
+  <g font-family="'Inter Tight', 'Segoe UI', Arial, sans-serif" font-size="21" font-weight="500">
+    <rect x="234" y="404" width="176" height="48" rx="9" fill="#E2A44E"/>
+    <text x="266" y="434" fill="#0e0d0b">Start watching</text>
+    <rect x="424" y="404" width="180" height="48" rx="9" fill="none" stroke="#F4EEE4" stroke-opacity="0.16"/>
+    <text x="452" y="434" fill="#DDD5C8">HD quality</text>
+    <rect x="618" y="404" width="216" height="48" rx="9" fill="none" stroke="#F4EEE4" stroke-opacity="0.16"/>
+    <text x="646" y="434" fill="#DDD5C8">Six sources</text>
+  </g>
+
+  <text x="90" y="560" font-family="'Inter Tight', 'Segoe UI', Arial, sans-serif" font-size="18" font-weight="400" fill="#635C52">A quiet place for loud films.</text>
+  <rect x="90" y="596" width="1020" height="1" fill="#F4EEE4" opacity="0.10"/>
+</svg>
