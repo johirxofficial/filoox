@@ -1,7 +1,7 @@
 {
     "name": "FilooX — Movies & TV Shows",
     "short_name": "FilooX",
-    "description": "Stream movies and TV shows online free in HD & 4K.",
+    "description": "Stream movies and TV shows online free in HD.",
     "start_url": "index.html",
     "scope": ".",
     "display": "standalone",
