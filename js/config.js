@@ -12,7 +12,7 @@
     var FIL = window.FILOOX = window.FILOOX || {};
 
     /* App version ---------------------------------------------------------- */
-    FIL.VERSION = '1.4.4';
+    FIL.VERSION = '1.5.0';
 
     /* TMDB credentials + image CDN ---------------------------------------- */
     FIL.TMDB = {

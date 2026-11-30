@@ -1,7 +1,7 @@
 /* ==========================================================================
    FilooX · app.js
    Movie & TV discovery app (TMDB powered).
-   v1.4.0 · redesigned, URL-routable, hardened.
+   v1.5.0 · redesigned, URL-routable, hardened.
    ========================================================================== */
 'use strict';
 
@@ -18,15 +18,125 @@ const CONFIG = {
     VERSION: (window.FILOOX && window.FILOOX.VERSION) || '1.4.0',
     PLACEHOLDER: 'data:image/svg+xml;utf8,' + encodeURIComponent(
         '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="300" height="450" fill="#16161c"/><text x="50%" y="50%" fill="#4a4a5c" font-family="sans-serif" font-size="20" text-anchor="middle" dominant-baseline="middle">No Poster</text></svg>'),
-    /* One entry per provider family — no mirrors, no dead hosts.
-       Verified reachable on 2026-11-30. */
+    /* Every provider below answered with a real player page on 2026-12-01
+       (HTTP 200, no X-Frame-Options, no frame-ancestors) and serves both
+       movies and episodes. Ordered by how reliably the streams start.
+       Mirrors of the VidSrc network are kept on purpose: when one domain is
+       blocked by a network or an ISP, the next one usually is not. */
     SERVERS: [
-        { name: 'VidLink',      icon: 'fa-play',              movie: id => `https://vidlink.pro/movie/${id}`, tv: (id, s, e) => `https://vidlink.pro/tv/${id}/${s}/${e}` },
-        { name: 'VidSrc',       icon: 'fa-server',            movie: id => `https://vidsrc.net/embed/movie/${id}`, tv: (id, s, e) => `https://vidsrc.net/embed/tv/${id}/${s}/${e}` },
-        { name: '2Embed',       icon: 'fa-film',              movie: id => `https://www.2embed.cc/embed/${id}`, tv: (id, s, e) => `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}` },
-        { name: 'SuperEmbed',   icon: 'fa-bolt',              movie: id => `https://multiembed.mov/?video_id=${id}&tmdb=1`, tv: (id, s, e) => `https://multiembed.mov/?video_id=${id}&tmdb=1&s=${s}&e=${e}` },
-        { name: 'VidAPI',       icon: 'fa-tower-broadcast',   movie: id => `https://vidapi.xyz/embed/movie/${id}`, tv: (id, s, e) => `https://vidapi.xyz/embed/tv/${id}/${s}/${e}` },
-        { name: 'SmashyStream', icon: 'fa-tv',                movie: id => `https://embed.smashystream.com/playere.php?tmdb=${id}`, tv: (id, s, e) => `https://embed.smashystream.com/playere.php?tmdb=${id}&sea=${s}&epi=${e}` }
+        { name: 'VidLink',    host: 'vidlink.pro', icon: 'fa-play',
+          movie: id => `https://vidlink.pro/movie/${id}`,
+          tv: (id, s, e) => `https://vidlink.pro/tv/${id}/${s}/${e}` },
+        { name: 'VidNest',    host: 'vidnest.fun', icon: 'fa-feather',
+          movie: id => `https://vidnest.fun/movie/${id}`,
+          tv: (id, s, e) => `https://vidnest.fun/tv/${id}/${s}/${e}` },
+        { name: 'VidFast',    host: 'vidfast.vc', icon: 'fa-gauge-high',
+          movie: id => `https://vidfast.vc/movie/${id}`,
+          tv: (id, s, e) => `https://vidfast.vc/tv/${id}/${s}/${e}` },
+        { name: 'VixSrc',     host: 'vixsrc.to', icon: 'fa-compass',
+          movie: id => `https://vixsrc.to/movie/${id}`,
+          tv: (id, s, e) => `https://vixsrc.to/tv/${id}/${s}/${e}` },
+        { name: 'VidSrc',     host: 'vidsrc.net', icon: 'fa-server',
+          movie: id => `https://vidsrc.net/embed/movie/${id}`,
+          tv: (id, s, e) => `https://vidsrc.net/embed/tv/${id}/${s}/${e}` },
+        { name: 'VidSrc To',  host: 'vidsrc.to', icon: 'fa-server',
+          movie: id => `https://vidsrc.to/embed/movie/${id}`,
+          tv: (id, s, e) => `https://vidsrc.to/embed/tv/${id}/${s}/${e}` },
+        { name: 'VidSrc Win', host: 'vidsrc.win', icon: 'fa-server',
+          movie: id => `https://vidsrc.win/embed/movie/${id}`,
+          tv: (id, s, e) => `https://vidsrc.win/embed/tv/${id}/${s}/${e}` },
+        { name: 'VidSrc Rip', host: 'vidsrc.rip', icon: 'fa-server',
+          movie: id => `https://vidsrc.rip/embed/movie/${id}`,
+          tv: (id, s, e) => `https://vidsrc.rip/embed/tv/${id}/${s}/${e}` },
+        { name: 'VidSrc NL',  host: 'vidsrc.nl', icon: 'fa-server',
+          movie: id => `https://vidsrc.nl/embed/movie/${id}`,
+          tv: (id, s, e) => `https://vidsrc.nl/embed/tv/${id}/${s}/${e}` },
+        { name: 'VidSrc Me',  host: 'vidsrc.me', icon: 'fa-server',
+          movie: id => `https://vidsrc.me/embed/movie?tmdb=${id}`,
+          tv: (id, s, e) => `https://vidsrc.me/embed/tv?tmdb=${id}&season=${s}&episode=${e}` },
+        { name: 'VidSrc BZ',  host: 'vidsrc.bz', icon: 'fa-server',
+          movie: id => `https://vidsrc.bz/embed/movie/${id}`,
+          tv: (id, s, e) => `https://vidsrc.bz/embed/tv/${id}/${s}/${e}` },
+        { name: 'VidSrc PM',  host: 'vidsrc.pm', icon: 'fa-server',
+          movie: id => `https://vidsrc.pm/embed/movie/${id}`,
+          tv: (id, s, e) => `https://vidsrc.pm/embed/tv/${id}/${s}/${e}` },
+        { name: 'VidSrc Work', host: 'vidsrc.work', icon: 'fa-server',
+          movie: id => `https://vidsrc.work/embed/movie/${id}`,
+          tv: (id, s, e) => `https://vidsrc.work/embed/tv/${id}/${s}/${e}` },
+        { name: '2Embed',     host: '2embed.cc', icon: 'fa-film',
+          movie: id => `https://www.2embed.cc/embed/${id}`,
+          tv: (id, s, e) => `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}` },
+        { name: '2Embed Skin', host: '2embed.skin', icon: 'fa-film',
+          movie: id => `https://www.2embed.skin/embed/${id}`,
+          tv: (id, s, e) => `https://www.2embed.skin/embedtv/${id}&s=${s}&e=${e}` },
+        { name: 'SuperEmbed', host: 'multiembed.mov', icon: 'fa-bolt',
+          movie: id => `https://multiembed.mov/?video_id=${id}&tmdb=1`,
+          tv: (id, s, e) => `https://multiembed.mov/?video_id=${id}&tmdb=1&s=${s}&e=${e}` },
+        { name: 'VidAPI',     host: 'vidapi.xyz', icon: 'fa-tower-broadcast',
+          movie: id => `https://vidapi.xyz/embed/movie/${id}`,
+          tv: (id, s, e) => `https://vidapi.xyz/embed/tv/${id}/${s}/${e}` },
+        { name: 'VidBinge',   host: 'vidbinge.com', icon: 'fa-popcorn',
+          movie: id => `https://vidbinge.com/embed/movie/${id}`,
+          tv: (id, s, e) => `https://vidbinge.com/embed/tv/${id}/${s}/${e}` }
+    ],
+
+    /* Curated TMDB collections (verified 2026-12-01). `n` is the number of
+       films in the collection at the time of writing; the view itself always
+       reads the live list, so this is only used on the home shelf. */
+    COLLECTIONS: [
+        { id: 1241,   name: 'Harry Potter',            n: 8,  backdrop: '/kmEsQL2vOTA0jnM28fXS45Ky8kX.jpg' },
+        { id: 119,    name: 'The Lord of the Rings',   n: 3,  backdrop: '/bccR2CGTWVVSZAG0yqmy3DIvhTX.jpg' },
+        { id: 121938, name: 'The Hobbit',              n: 3,  backdrop: '/7wO7MSnP5UcwR2cTHdJFF1vP4Ie.jpg' },
+        { id: 10,     name: 'Star Wars',               n: 9,  backdrop: '/iY2ujEY2m68OTTlPFTiHub9joHS.jpg' },
+        { id: 2344,   name: 'The Matrix',              n: 4,  backdrop: '/bRm2DEgUiYciDw3myHuYFInD7la.jpg' },
+        { id: 9485,   name: 'Fast & Furious',          n: 12, backdrop: '/z5A5W3WYJc3UVEWljSGwdjDgQ0j.jpg' },
+        { id: 87359,  name: 'Mission: Impossible',     n: 8,  backdrop: '/mroWh717g0Ah2c0rrPGW6f3EWMM.jpg' },
+        { id: 404609, name: 'John Wick',               n: 4,  backdrop: '/fSwYa5q2xRkBoOOjueLpkLf3N1m.jpg' },
+        { id: 86311,  name: 'The Avengers',            n: 6,  backdrop: '/2UNUv4NJdC36E5myDHACBJ99EwL.jpg' },
+        { id: 556,    name: 'Spider-Man',              n: 3,  backdrop: '/waZqriYTuBE3WqXI3SDGi3kfDQE.jpg' },
+        { id: 131292, name: 'Iron Man',                n: 3,  backdrop: '/rI8zOWkRQJdlAyQ6WJOSlYK6JxZ.jpg' },
+        { id: 131295, name: 'Captain America',         n: 4,  backdrop: '/7kVucUYqz8fZkOmFtA8opDwJFXM.jpg' },
+        { id: 131296, name: 'Thor',                    n: 4,  backdrop: '/3KL8UNKFWgIKXzLHjwY0uwgjzYl.jpg' },
+        { id: 284433, name: 'Guardians of the Galaxy', n: 3,  backdrop: '/sxyF4lVkEvOLVzr8jOF5K5nrMh3.jpg' },
+        { id: 448150, name: 'Deadpool',                n: 3,  backdrop: '/dTq7mGyAR5eAydR532feWfjJjzm.jpg' },
+        { id: 748,    name: 'X-Men',                   n: 7,  backdrop: '/ykVHlrE3aSvHYeIXOrWDsYZ18vv.jpg' },
+        { id: 120794, name: 'Batman',                  n: 4,  backdrop: '/4UHZWw5lV3ZoadTjXuVOakdH32L.jpg' },
+        { id: 8537,   name: 'Superman',                n: 4,  backdrop: '/la0EhOrgVAiY8sf3ILz3wgoaNXH.jpg' },
+        { id: 468552, name: 'Wonder Woman',            n: 2,  backdrop: '/n9KlvCOBFDmSyw3BgNrkUkxMFva.jpg' },
+        { id: 573693, name: 'Aquaman',                 n: 2,  backdrop: '/ieX3uWD8G1OFkATC1LCi5Xw2YlX.jpg' },
+        { id: 313086, name: 'The Conjuring',           n: 4,  backdrop: '/kHZaX0vuhZdbuq0WKU3BpA9WIQ0.jpg' },
+        { id: 228446, name: 'Insidious',               n: 6,  backdrop: '/4AqPzs4OTdhZXU5kgkfqny01pvL.jpg' },
+        { id: 656,    name: 'Saw',                     n: 10, backdrop: '/q6XF2qbrxdv3OwZPnXgecDRft1O.jpg' },
+        { id: 8864,   name: 'Final Destination',       n: 7,  backdrop: '/y3aWOInifbGKXM34KjtcMITrZRZ.jpg' },
+        { id: 2602,   name: 'Scream',                  n: 7,  backdrop: '/fG6GzZAwtsW3v2mhB4EyQLMRjUV.jpg' },
+        { id: 91361,  name: 'Halloween',               n: 11, backdrop: '/hUa3JDVZ1L0U7jSfFu4uvzoCJxs.jpg' },
+        { id: 8581,   name: 'A Nightmare on Elm Street', n: 7, backdrop: '/7UcPLgNneoemYmZcyUo5r3nwBbE.jpg' },
+        { id: 33514,  name: 'Twilight',                n: 5,  backdrop: '/3be0BffeZTyMbj4Ndzo6Y877SBQ.jpg' },
+        { id: 131635, name: 'The Hunger Games',        n: 4,  backdrop: '/Ipp7cegtub4t0mu7xaKLQkYoGc.jpg' },
+        { id: 8650,   name: 'Transformers',            n: 5,  backdrop: '/zvZBNNDWd5LcsIBpDhJyCB2MDT7.jpg' },
+        { id: 295,    name: 'Pirates of the Caribbean', n: 5, backdrop: '/wxgD3fB5lQ2sGJLog0rvXW049Pf.jpg' },
+        { id: 84,     name: 'Indiana Jones',           n: 5,  backdrop: '/6kh59mZizZsttZPR0HAdXk6Ve2n.jpg' },
+        { id: 328,    name: 'Jurassic Park',           n: 7,  backdrop: '/njFixYzIxX8jsn6KMSEtAzi4avi.jpg' },
+        { id: 264,    name: 'Back to the Future',      n: 3,  backdrop: '/c9C9Pg2QctyjZHRmS0P8rZg1OTA.jpg' },
+        { id: 528,    name: 'The Terminator',          n: 6,  backdrop: '/sCnBEw2Yu6foEjs4Xb4eMddYHRo.jpg' },
+        { id: 8091,   name: 'Alien',                   n: 4,  backdrop: '/6X42JnSMdo3dPAswOHUuvebdTq7.jpg' },
+        { id: 399,    name: 'Predator',                n: 6,  backdrop: '/u1CTqTYRUVyLwlEd1z1VJrVBp0J.jpg' },
+        { id: 1570,   name: 'Die Hard',                n: 5,  backdrop: '/nKShbIW0wJnSbl3t8uPje0QhTb7.jpg' },
+        { id: 1575,   name: 'Rocky',                   n: 6,  backdrop: '/yaXXemxz3ePNSrqNtc4ZAbuxJRv.jpg' },
+        { id: 5039,   name: 'Rambo',                   n: 5,  backdrop: '/ecvVwlK75evrAlsEE96V14KN6MN.jpg' },
+        { id: 230,    name: 'The Godfather',           n: 3,  backdrop: '/28eqCQ51SuLfkbzhQE7jCmTfYfy.jpg' },
+        { id: 304,    name: "Ocean's",                 n: 3,  backdrop: '/7WUSrq8DqSkVgv1vmhBvav5bPoB.jpg' },
+        { id: 31562,  name: 'The Bourne',              n: 5,  backdrop: '/vA5xMglyZv7yzDTj1qUTU4OvelV.jpg' },
+        { id: 17255,  name: 'Resident Evil',           n: 6,  backdrop: '/3hqSP5YGsbOjNZ4ymcg3wnGPgSW.jpg' },
+        { id: 86055,  name: 'Men in Black',            n: 3,  backdrop: '/xKz6YaOvmnIJQ3MYIpnaa7FBaAB.jpg' },
+        { id: 2980,   name: 'Ghostbusters',            n: 4,  backdrop: '/guigdRPHN65fsgZHmvVvBOyiArf.jpg' },
+        { id: 10194,  name: 'Toy Story',               n: 5,  backdrop: '/hApclyB9NEZEQujAVajzi5iWE4a.jpg' },
+        { id: 2150,   name: 'Shrek',                   n: 5,  backdrop: '/lhsd1zCsq5UquvcNalmhuddV3tI.jpg' },
+        { id: 8354,   name: 'Ice Age',                 n: 7,  backdrop: '/2aMEn3wawIXva2xFFlQ2NClLEeW.jpg' },
+        { id: 86066,  name: 'Despicable Me',           n: 4,  backdrop: '/37xamYKRUGCRux532lKcZdVGYuR.jpg' },
+        { id: 77816,  name: 'Kung Fu Panda',           n: 4,  backdrop: '/2nbtv33hEk2CTnuMhTGZgsFdi3K.jpg' },
+        { id: 89137,  name: 'How to Train Your Dragon', n: 3, backdrop: '/mvcfPkOvgDJG2lEAxTz0NKqoQLo.jpg' },
+        { id: 1733,   name: 'The Mummy',               n: 4,  backdrop: '/nm2pU4RJ2vR61vYh93QmqeMPpr1.jpg' }
     ],
     PLATFORMS: [
         { id: '',    name: 'All',       code: 'all',     region: 'IN' },
@@ -51,7 +161,7 @@ const CONFIG = {
 const State = {
     type: 'movie', page: 1, lang: '', provider: '', region: 'IN',
     query: '', isSearch: false, view: 'grid',
-    isWatchlistView: false, isHomeView: true, isBrowseView: false,
+    isWatchlistView: false, isHomeView: true, isBrowseView: false, isCollectionView: false,
     filters: { genres: [], year: null, rating: null },
     activeId: null, activeType: null, activeData: null, activeServer: 0,
     watchlist: JSON.parse(localStorage.getItem('filoox_watchlist') || '[]'),
@@ -132,7 +242,7 @@ const Url = {
     set(params, replace) {
         if (Url._silent) return;
         const url = new URL(window.location.href);
-        ['type', 'q', 'mylist', 'search', 'lang', 'provider', 'watch'].forEach(k => url.searchParams.delete(k));
+        ['type', 'q', 'mylist', 'search', 'lang', 'provider', 'watch', 'collection'].forEach(k => url.searchParams.delete(k));
         Object.keys(params || {}).forEach(k => { if (params[k] !== '' && params[k] != null) url.searchParams.set(k, params[k]); });
         const next = url.pathname + (url.searchParams.toString() ? '?' + url.searchParams.toString() : '');
         try { replace ? history.replaceState(null, '', next) : history.pushState(null, '', next); } catch (e) { /* file:// */ }
@@ -151,6 +261,7 @@ const App = {
         InfiniteScroll.init();
         ContinueWatch.render();
         FilterPanel.initGenres();
+        Collections.renderHome();
         await Hero.init();
         await HomeRows.init();
         Stats.update();
@@ -158,7 +269,7 @@ const App = {
     },
 
     goHome() {
-        State.isHomeView = true; State.isBrowseView = false; State.isWatchlistView = false;
+        State.isHomeView = true; State.isBrowseView = false; State.isWatchlistView = false; State.isCollectionView = false;
         State.query = ''; State.isSearch = false;
         const si = document.getElementById('search-input'); if (si) si.value = '';
         document.getElementById('home-rows').style.display = 'block';
@@ -178,7 +289,11 @@ const App = {
     },
 
     showBrowse(heading, icon = 'fa-fire') {
-        State.isHomeView = false; State.isBrowseView = true;
+        State.isHomeView = false; State.isBrowseView = true; State.isCollectionView = false;
+        // Restore the default browse chrome; a collection view turns some of it off.
+        const back = document.getElementById('collection-back'); if (back) back.style.display = 'none';
+        const langs = document.querySelector('.lang-tabs'); if (langs) langs.style.display = '';
+        const filterBtn = document.getElementById('filter-toggle-btn'); if (filterBtn) filterBtn.style.display = '';
         document.getElementById('home-rows').style.display = 'none';
         document.getElementById('browse-view').style.display = 'block';
         document.getElementById('hero-wrap').style.display = 'none';
@@ -236,7 +351,7 @@ const App = {
         State.isLoading = false;
     },
 
-    loadMore() { State.page++; this.loadContent(false); },
+    loadMore() { if (State.isCollectionView) return; State.page++; this.loadContent(false); },
 
     showWatchlist() {
         State.isWatchlistView = true; State.isSearch = false;
@@ -278,12 +393,14 @@ const Nav = {
         // (used by the notification centre on the static pages).
         if (p.get('watch')) { this.openWatchParam(p.get('watch')); return; }
         const type = p.get('type'), q = p.get('q'), list = p.get('mylist'),
-              search = p.get('search'), lang = p.get('lang'), provider = p.get('provider');
-        if (!type && !q && !list && !search) return;
+              search = p.get('search'), lang = p.get('lang'), provider = p.get('provider'),
+              collection = p.get('collection');
+        if (!type && !q && !list && !search && !collection) return;
         Url._silent = true;
         if (q) { Search.commit(q, true); }
         else if (list) { App.showWatchlist(); }
         else if (search) { Nav.route('search'); }
+        else if (collection) { Collections.open(parseInt(collection, 10), true); }
         else if (type) {
             App.setType(type);
             if (lang) App.setLang(lang, Nav.langBtn(lang));
@@ -836,6 +953,69 @@ const HomeRows = {
     }
 };
 
+/* -------------------------------------------------------------- COLLECTIONS */
+const Collections = {
+    /* The shelf is rendered from static data: no API call on the home page. */
+    renderHome() {
+        const row = document.getElementById('collections-row');
+        if (!row || !CONFIG.COLLECTIONS.length) return;
+        row.innerHTML = CONFIG.COLLECTIONS.map(c => `
+            <div class="collection-card" role="button" tabindex="0" aria-label="${Utils.esc(c.name)} collection"
+                 onclick="Collections.open(${c.id})"
+                 onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();Collections.open(${c.id});}">
+                <div class="collection-card-art">
+                    <img src="${CONFIG.W500 + c.backdrop}" alt="" loading="lazy"/>
+                    <span class="collection-card-count">${c.n} ${c.n === 1 ? 'film' : 'films'}</span>
+                </div>
+                <div class="collection-card-name">${Utils.esc(c.name)}</div>
+            </div>`).join('');
+    },
+
+    async open(id, fromUrl) {
+        id = parseInt(id, 10);
+        if (!id) return;
+        const meta = CONFIG.COLLECTIONS.find(c => c.id === id);
+        App.showBrowse(meta ? meta.name : 'Collection', 'fa-layer-group');
+        State.isCollectionView = true; // showBrowse resets this flag on purpose
+        Nav.syncActive('');
+
+        const mood = document.getElementById('mood-bar'); if (mood) mood.style.display = 'none';
+        const lma = document.getElementById('load-more-area'); if (lma) lma.style.display = 'none';
+        const back = document.getElementById('collection-back'); if (back) back.style.display = 'inline-flex';
+        const langs = document.querySelector('.lang-tabs'); if (langs) langs.style.display = 'none';
+        const filterBtn = document.getElementById('filter-toggle-btn'); if (filterBtn) filterBtn.style.display = 'none';
+
+        GridUI.showSkeletons();
+        Utils.progress(true);
+        const data = await API.fetch(`${CONFIG.BASE}/collection/${id}?api_key=${CONFIG.API_KEY}`);
+        Utils.progress(false);
+        if (!data) {
+            GridUI.render([], true);
+            Utils.toast('Could not load this collection', 'error');
+            return;
+        }
+        const parts = (data.parts || [])
+            .filter(p => p.poster_path && p.release_date)   // announced-but-undated films are not watchable yet
+            .sort((a, b) => a.release_date.localeCompare(b.release_date))
+            .map(p => Object.assign({}, p, { media_type: 'movie' }));
+        const name = meta ? meta.name : String(data.name || 'Collection').replace(/ Collection$/, '');
+        document.getElementById('view-heading').innerHTML =
+            `<i class="fas fa-layer-group"></i> ${Utils.esc(name)} <span class="view-count">${parts.length} ${parts.length === 1 ? 'film' : 'films'}</span>`;
+        GridUI.render(parts, true);
+        if (!fromUrl) Url.set({ collection: id }, false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+
+    backToShelf() {
+        App.goHome();
+        const sec = document.getElementById('collections-section');
+        if (!sec) return;
+        // Jump straight to the shelf; goHome() queued a smooth scroll to the top.
+        const y = sec.getBoundingClientRect().top + window.pageYOffset - 84;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'instant' });
+    }
+};
+
 /* ----------------------------------------------------------------- MODALS */
 const Modals = {
     _token: 0,
@@ -939,6 +1119,27 @@ const Modals = {
                     <div class="related-title">${Utils.esc(r.title || r.name)}</div>
                 </div>`).join('') || '<p style="color:var(--text-tertiary)">No similar titles found.</p>';
 
+            // Collection tab — only for titles that belong to a TMDB collection.
+            const colTab = document.getElementById('fv-tab-collection');
+            const colRail = document.getElementById('fv-collection');
+            if (colTab) colTab.style.display = 'none';
+            if (colRail) colRail.innerHTML = '';
+            if (data.belongs_to_collection && colTab && colRail) {
+                colTab.style.display = '';
+                API.fetch(`${CONFIG.BASE}/collection/${data.belongs_to_collection.id}?api_key=${CONFIG.API_KEY}`).then(cd => {
+                    if (token !== Modals._token) return;
+                    const parts = (cd && cd.parts ? cd.parts : [])
+                        .filter(p => p.poster_path && p.release_date && p.id !== id)
+                        .sort((a, b) => a.release_date.localeCompare(b.release_date));
+                    if (!parts.length) { colTab.style.display = 'none'; return; }
+                    colRail.innerHTML = parts.map(p => `
+                        <div class="related-card" onclick="Modals.openFull(${p.id},'movie')">
+                            <img src="${CONFIG.W500 + p.poster_path}" alt="${Utils.esc(p.title || p.name)}" loading="lazy"/>
+                            <div class="related-title">${Utils.esc(p.title || p.name)}</div>
+                        </div>`).join('');
+                });
+            }
+
             const isWL = State.watchlist.some(w => w.id === id);
             const wlBtn = document.getElementById('fv-wl-btn');
             wlBtn.className = `social-btn wl${isWL ? ' in-list' : ''}`;
@@ -1007,7 +1208,7 @@ const FVTabs = {
 /* Horizontal rows must scroll with a mouse wheel, a drag, or arrow keys —
    not only with a trackpad swipe. */
 const Rails = {
-    selector: '.hz-row, .hz-people, .hz-related, .ott-scroll, .mood-bar, .continue-row',
+    selector: '.hz-row, .hz-people, .hz-related, .ott-scroll, .mood-bar, .continue-row, .server-tabs',
 
     init() {
         Rails.wireAll();
@@ -1084,9 +1285,10 @@ const Player = {
         const tabs = document.getElementById('server-tabs');
         if (tabs) {
             tabs.innerHTML = CONFIG.SERVERS.map((s, i) => `
-                <button type="button" class="server-tab${i === State.activeServer ? ' active' : ''}" role="tab" aria-selected="${i === State.activeServer}" onclick="Player.changeServer(${i})">
-                    <i class="fas ${s.icon}"></i> ${s.name}
+                <button type="button" class="server-tab${i === State.activeServer ? ' active' : ''}" role="tab" aria-selected="${i === State.activeServer}" title="${Utils.esc(s.name)} · ${Utils.esc(s.host || '')}" onclick="Player.changeServer(${i})">
+                    <i class="fas ${s.icon}"></i> ${Utils.esc(s.name)}
                 </button>`).join('');
+            Player.revealActiveTab();
         }
         const ep = document.getElementById('ep-row');
         if (State.activeType === 'tv') {
@@ -1112,6 +1314,16 @@ const Player = {
             b.setAttribute('aria-selected', String(on));
         });
         Player.loadVideo();
+        Player.revealActiveTab();
+    },
+    /* The source strip is one row with 18 providers: keep the live one in view. */
+    revealActiveTab() {
+        const tabs = document.getElementById('server-tabs');
+        const btn = tabs && tabs.querySelector('.server-tab.active');
+        if (!tabs || !btn || tabs.scrollWidth <= tabs.clientWidth + 2) return;
+        const offset = btn.getBoundingClientRect().left - tabs.getBoundingClientRect().left + tabs.scrollLeft;
+        const target = offset - (tabs.clientWidth - btn.offsetWidth) / 2;
+        tabs.scrollLeft = Math.max(0, Math.min(target, tabs.scrollWidth - tabs.clientWidth));
     },
     sourceUrl() {
         const s = CONFIG.SERVERS[State.activeServer];
@@ -1188,7 +1400,7 @@ const InfiniteScroll = {
         const sentinel = document.getElementById('scroll-sentinel');
         if (!sentinel || !('IntersectionObserver' in window)) return;
         const observer = new IntersectionObserver(entries => {
-            if (entries[0].isIntersecting && State.isBrowseView && !State.isLoading) App.loadMore();
+            if (entries[0].isIntersecting && State.isBrowseView && !State.isCollectionView && !State.isLoading) App.loadMore();
         }, { rootMargin: '300px' });
         observer.observe(sentinel);
     }

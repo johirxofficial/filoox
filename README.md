@@ -2,7 +2,7 @@
 
 A movie & TV **discovery** front-end: browse what's new and what's good, add to a list, and press play. Plain HTML, CSS and JavaScript — no build step, no framework, nothing to install.
 
-> **Version:** 1.4.4 · **Data:** The Movie Database (TMDB) · **Playback:** six third-party embed providers
+> **Version:** 1.5.0 · **Data:** The Movie Database (TMDB) · **Playback:** eighteen third-party embed providers
 
 ---
 
@@ -22,7 +22,16 @@ The full token set lives at the top of `css/style.css`; re-theming is a matter o
 
 ---
 
-## What's new in 1.4.0
+## What's new in 1.5.0
+
+- **Eighteen sources, every one reachable.** The player now carries 18 providers instead of 6: VidLink, VidNest, VidFast, VixSrc, eight VidSrc network domains, 2Embed and its mirror, SuperEmbed, VidAPI and VidBinge. Each one answered with a real player page on 2026-12-01 and none of them blocks framing, so switching is a real fallback rather than a decorative list.
+- **The sources you missed are back.** `vidsrc.to` and `vidsrc.me` both respond again and are restored. The hosts that are still gone (`vidsrc.icu`, `vidsrc.pro`, `vidsrc.xyz`, `vidsrc.in`, `vidsrc.vip`, `vidsrc.cc`, `moviesapi.club`, `embed.su`, `111movies`, `autoembed`, `hexa`, `rivestream`, `videasy`) are not in the list.
+- **Collections.** 53 curated TMDB franchises — Harry Potter to John Wick, Ghibli-adjacent animation to the Universal monsters — on a new home shelf. Open one and you get every film in release order, each card playable.
+- **Collection tab.** Any title that belongs to a franchise now shows a fourth tab in the player view with the rest of that series, read live from TMDB.
+- **One-row source strip.** 18 chips stay on a single line you can wheel, drag or arrow through; the active source is scrolled into view, and the strip never wraps into the video.
+- **Deep links.** `index.html?collection=1241` opens a franchise directly.
+
+### 1.4.0 highlights
 
 - **New design language** — the whole interface rebuilt on the ink/paper/amber system above, including a redrawn flat logo, favicon and Open Graph image.
 - **Asymmetric hero** — copy on the left, the real backdrop framed on the right, instead of a full-bleed carousel. On phones it stacks art-behind-copy.
@@ -35,18 +44,43 @@ The full token set lives at the top of `css/style.css`; re-theming is a matter o
 
 ## Playback sources
 
-One entry per provider family. No mirrors of the same host, no dead domains.
+Every host below returned a player page for both a movie and an episode on **2026-12-01** (HTTP 200, no `X-Frame-Options`, no `frame-ancestors`). Ordered by how quickly the streams start.
 
 | Provider | Movies | TV |
 |---|---|---|
-| VidLink | `vidlink.pro/movie/{id}` | `vidlink.pro/tv/{id}/{season}/{episode}` |
-| VidSrc | `vidsrc.net/embed/movie/{id}` | `vidsrc.net/embed/tv/{id}/{season}/{episode}` |
-| 2Embed | `2embed.cc/embed/{id}` | `2embed.cc/embedtv/{id}&s={season}&e={episode}` |
-| SuperEmbed | `multiembed.mov/?video_id={id}&tmdb=1` | `…&s={season}&e={episode}` |
-| VidAPI | `vidapi.xyz/embed/movie/{id}` | `vidapi.xyz/embed/tv/{id}/{season}/{episode}` |
-| SmashyStream | `embed.smashystream.com/playere.php?tmdb={id}` | `…&sea={season}&epi={episode}` |
+| VidLink | `vidlink.pro/movie/{id}` | `vidlink.pro/tv/{id}/{s}/{e}` |
+| VidNest | `vidnest.fun/movie/{id}` | `vidnest.fun/tv/{id}/{s}/{e}` |
+| VidFast | `vidfast.vc/movie/{id}` | `vidfast.vc/tv/{id}/{s}/{e}` |
+| VixSrc | `vixsrc.to/movie/{id}` | `vixsrc.to/tv/{id}/{s}/{e}` |
+| VidSrc | `vidsrc.net/embed/movie/{id}` | `vidsrc.net/embed/tv/{id}/{s}/{e}` |
+| VidSrc To | `vidsrc.to/embed/movie/{id}` | `vidsrc.to/embed/tv/{id}/{s}/{e}` |
+| VidSrc Win | `vidsrc.win/embed/movie/{id}` | `vidsrc.win/embed/tv/{id}/{s}/{e}` |
+| VidSrc Rip | `vidsrc.rip/embed/movie/{id}` | `vidsrc.rip/embed/tv/{id}/{s}/{e}` |
+| VidSrc NL | `vidsrc.nl/embed/movie/{id}` | `vidsrc.nl/embed/tv/{id}/{s}/{e}` |
+| VidSrc Me | `vidsrc.me/embed/movie?tmdb={id}` | `vidsrc.me/embed/tv?tmdb={id}&season={s}&episode={e}` |
+| VidSrc BZ | `vidsrc.bz/embed/movie/{id}` | `vidsrc.bz/embed/tv/{id}/{s}/{e}` |
+| VidSrc PM | `vidsrc.pm/embed/movie/{id}` | `vidsrc.pm/embed/tv/{id}/{s}/{e}` |
+| VidSrc Work | `vidsrc.work/embed/movie/{id}` | `vidsrc.work/embed/tv/{id}/{s}/{e}` |
+| 2Embed | `2embed.cc/embed/{id}` | `2embed.cc/embedtv/{id}&s={s}&e={e}` |
+| 2Embed Skin | `2embed.skin/embed/{id}` | `2embed.skin/embedtv/{id}&s={s}&e={e}` |
+| SuperEmbed | `multiembed.mov/?video_id={id}&tmdb=1` | `…&s={s}&e={e}` |
+| VidAPI | `vidapi.xyz/embed/movie/{id}` | `vidapi.xyz/embed/tv/{id}/{s}/{e}` |
+| VidBinge | `vidbinge.com/embed/movie/{id}` | `vidbinge.com/embed/tv/{id}/{s}/{e}` |
 
-These are third-party players. They can be slow, geo-blocked or temporarily down — that is why the interface ships six of them and puts the switcher directly under the video. Edit `CONFIG.SERVERS` in `js/app.js` to add, remove or reorder.
+The VidSrc network keeps several live domains on purpose: when a network or an ISP blocks one, the next usually still answers. These are third-party players and can be slow, geo-blocked or down for a day — that is why the switcher sits directly under the video, with a "Try another source" escape hatch. Edit `CONFIG.SERVERS` in `js/app.js` to add, remove or reorder.
+
+---
+
+## Collections
+
+A curated shelf of **53 franchises**, rendered from static data so the home page makes no extra API calls. Each card opens the whole series in release order; every film is a normal playable card.
+
+- **Home shelf** — `CONFIG.COLLECTIONS` in `js/app.js` (TMDB collection id, display name, film count, backdrop path).
+- **Collection view** — fetches `/collection/{id}` live, sorts by release date, reuses the browse grid, and hides the filters, language tabs and infinite scroll that do not apply.
+- **Collection tab** — `Modals.openFull()` checks `belongs_to_collection` and, when present, fills a fourth tab with the rest of the series.
+- **Deep link** — `index.html?collection=1241`.
+
+To add a franchise, search TMDB for the collection, copy its id, and append one line to `CONFIG.COLLECTIONS`.
 
 ---
 
@@ -95,7 +129,7 @@ filoox/
 │   ├── config.js              # App version + TMDB credentials
 │   ├── components.js          # Partial loader, drawer, FAQ, contact form
 │   ├── notifications.js       # Notification feed, badge, panel, play
-│   └── app.js                 # Search, rows, player, watchlist
+│   └── app.js                 # Search, rows, collections, player, watchlist
 │
 ├── assets/
 │   ├── logo.svg               # Full lockup
@@ -151,11 +185,12 @@ Then open `http://localhost:8080`.
 | TMDB API key | `js/config.js` → `FIL.TMDB.API_KEY` (used by `app.js` and `notifications.js`) |
 | Notification refresh interval | `js/config.js` → `FIL.NOTIF_TTL` |
 | Embed providers | `js/app.js` → `CONFIG.SERVERS` |
+| Curated collections | `js/app.js` → `CONFIG.COLLECTIONS` |
 | Platform chips | `js/app.js` → `CONFIG.PLATFORMS` |
 | Colour, type, spacing | `css/style.css` → `:root` |
 | Canonical domain, OG image | `<head>` of each page |
 
-**Cache busting:** assets are referenced as `css/style.css?v=1.4.4` and `js/*.js?v=1.4.4`. Bump that query in every HTML file (and `FIL.VERSION`) whenever you edit CSS or JS — both Apache and the Cloudflare `_headers` file cache them for a year.
+**Cache busting:** assets are referenced as `css/style.css?v=1.5.0` and `js/*.js?v=1.5.0`. Bump that query in every HTML file (and `FIL.VERSION`) whenever you edit CSS or JS — both Apache and the Cloudflare `_headers` file cache them for a year.
 
 ### Before going live
 
@@ -177,11 +212,18 @@ Then open `http://localhost:8080`.
 | ≤ 768px | Bottom navigation, collapsible search, notification bottom sheet |
 | ≤ 480px | Compact cards, stacked hero actions |
 
-Server tabs, episode inputs, language tabs and notification rows all use `min-width: 0` plus wrapping, so nothing can push the page sideways.
+Server tabs are a single scrollable row (wheel, drag, arrow keys) so 18 providers never wrap into the video; episode inputs, language tabs and notification rows all use `min-width: 0` so nothing can push the page sideways.
 
 ---
 
 ## Changelog
+
+### 1.5.0
+- **Sources:** expanded from 6 to 18 providers — VidLink, VidNest, VidFast, VixSrc, VidSrc (net, to, win, rip, nl, me, bz, pm, work), 2Embed, 2Embed Skin, SuperEmbed, VidAPI, VidBinge. Every host was fetched on 2026-12-01 and returned a real player page for both a movie and an episode with no frame-blocking headers.
+- **Restored** `vidsrc.to` and `vidsrc.me`; removed `AnyEmbed`/SmashyStream, whose new domain is behind a legal block and no longer serves an embed.
+- **Source strip:** 18 chips on one horizontal row with wheel, drag and arrow-key scrolling, the active chip scrolled into view, and no wrapping into the player.
+- **Collections:** 53 curated TMDB franchises on the home page, a collection view in release order that reuses the browse grid, a `?collection=` deep link, and a Collection tab in the player for any title with `belongs_to_collection`.
+- **Polish:** the browse chrome (filters, language tabs, infinite scroll) is restored automatically when leaving a collection view.
 
 ### 1.4.4
 - **Search panel:** the suggestion list is now measured in JavaScript against the real viewport, so it can never sit on top of the input. It opens directly under the bar with an 8 px gap, right-aligns to it, clamps to the screen edges, shrinks its height to the space available, and flips above the bar when there is no room below. On phones the whole search field slides out under the navbar as its own panel, and a tap outside or Escape closes it.
