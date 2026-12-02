@@ -1,5 +1,5 @@
 # ==========================================================================
-# FilooX — Cloudflare Pages headers
+# FilooX - Cloudflare Pages headers
 # Applies to every response unless a later rule overrides it.
 # .htaccess is ignored on Cloudflare; this file is the equivalent.
 # ==========================================================================
@@ -8,16 +8,13 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(self), geolocation=()
+  Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
-
-# HTML is never cached: a deploy is visible on the next request.
-/*.html
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https://image.tmdb.org https://upload.wikimedia.org https://www.svgrepo.com; connect-src 'self' https://api.themoviedb.org; frame-src https:; media-src https: blob:; form-action 'self' mailto:; frame-ancestors 'self'; manifest-src 'self'
   Cache-Control: public, max-age=0, must-revalidate
 
-/
-  Cache-Control: public, max-age=0, must-revalidate
-
+# HTML and anything not matched below revalidates on every request.
 # Fingerprinted-by-query assets. Bump ?v= when they change.
 /css/*
   Cache-Control: public, max-age=31536000, immutable
@@ -27,6 +24,13 @@
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Never serve host config or source maps as content.
+/_redirects
+  Cache-Control: no-store
+
+/_headers
+  Cache-Control: no-store
 
 /.htaccess
   Cache-Control: no-store

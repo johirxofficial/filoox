@@ -1,7 +1,7 @@
 /* ==========================================================================
    FilooX · app.js
    Movie & TV discovery app (TMDB powered).
-   v1.5.0 · redesigned, URL-routable, hardened.
+   v1.6.0 · redesigned, URL-routable, hardened.
    ========================================================================== */
 'use strict';
 
@@ -15,7 +15,7 @@ const CONFIG = {
     W500: FILOOX_CFG.W500 || 'https://image.tmdb.org/t/p/w500',
     W780: FILOOX_CFG.W780 || 'https://image.tmdb.org/t/p/w780',
     ORIG: FILOOX_CFG.ORIG || 'https://image.tmdb.org/t/p/original',
-    VERSION: (window.FILOOX && window.FILOOX.VERSION) || '1.4.0',
+    VERSION: (window.FILOOX && window.FILOOX.VERSION) || '1.6.0',
     PLACEHOLDER: 'data:image/svg+xml;utf8,' + encodeURIComponent(
         '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="300" height="450" fill="#16161c"/><text x="50%" y="50%" fill="#4a4a5c" font-family="sans-serif" font-size="20" text-anchor="middle" dominant-baseline="middle">No Poster</text></svg>'),
     /* Every provider below answered with a real player page on 2026-12-01

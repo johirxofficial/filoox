@@ -1,6 +1,6 @@
 /* ==========================================================================
    FilooX — a late-night film archive
-   Global stylesheet · v1.5.0
+   Global stylesheet · v1.6.0
    Direction: warm ink, paper type, tungsten amber. Serif titles, quiet chrome,
    one bright element per screen, a film-perforation rule as the signature.
    Sections: tokens · base · utilities · chrome · notifications · platforms ·
@@ -1287,6 +1287,37 @@ button { cursor: pointer; background: none; border: none; touch-action: manipula
 .form-field input::placeholder, .form-field textarea::placeholder { color: var(--paper-500); }
 .form-note { font-size: 12px; color: var(--paper-500); margin-top: 12px; line-height: 1.6; }
 
+/* About: the person behind the archive */
+.owner-card { display: flex; gap: 22px; align-items: flex-start; background: var(--ink-800); border: 1px solid var(--line-1); border-radius: var(--r-lg); padding: 26px; margin: 22px 0 8px; }
+.owner-avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--amber-dim); border: 1px solid var(--amber-line); color: var(--amber); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 30px; font-weight: 500; flex-shrink: 0; }
+.owner-body { min-width: 0; }
+.owner-body h3 { margin: 0 0 2px; font-size: 18px; font-weight: 600; color: var(--paper-100); }
+.owner-role { font-size: 12.5px; color: var(--amber); margin-bottom: 10px; }
+.owner-body p { font-size: 14px; line-height: 1.7; color: var(--paper-300); margin-bottom: 14px; }
+.owner-links { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.owner-links a { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--paper-200); background: var(--ink-750); border: 1px solid var(--line-1); border-radius: var(--r-sm); padding: 6px 11px; transition: border-color var(--t-fast), color var(--t-fast); }
+.owner-links a:hover { border-color: var(--amber-line); color: var(--amber-bright); }
+.owner-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px 22px; margin: 0; padding-top: 16px; border-top: 1px solid var(--line-1); }
+.owner-meta dt { font-size: 11px; color: var(--paper-500); margin-bottom: 2px; }
+.owner-meta dd { margin: 0; font-size: 13px; color: var(--paper-200); overflow-wrap: anywhere; }
+.owner-meta a { color: var(--amber); }
+.owner-meta a:hover { color: var(--amber-bright); }
+
+/* About: the design language */
+.theme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 22px 0 8px; }
+.theme-card { background: var(--ink-800); border: 1px solid var(--line-1); border-radius: var(--r-lg); padding: 22px 20px; }
+.theme-card h3 { font-size: 15px; font-weight: 600; color: var(--paper-100); margin: 0 0 7px; }
+.theme-card p { font-size: 13px; line-height: 1.65; color: var(--paper-400); margin: 0; }
+.swatches { display: flex; gap: 6px; margin-bottom: 14px; }
+.swatch { width: 28px; height: 28px; border-radius: var(--r-sm); background: var(--sw); border: 1px solid var(--line-2); }
+
+/* Links inside static-page chrome */
+.contact-line span a { color: var(--amber); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--amber-line); }
+.contact-line span a:hover { color: var(--amber-bright); }
+.form-note a { color: var(--amber); text-decoration: underline; text-underline-offset: 2px; }
+.footer-copy a { color: var(--paper-300); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-3); }
+.footer-copy a:hover { color: var(--amber); }
+
 /* CTA strip */
 .cta-strip { background: var(--ink-850); border: 1px solid var(--line-1); border-radius: var(--r-lg); padding: 40px 36px; text-align: center; margin-top: 40px; }
 .cta-strip h2 { font-family: var(--font-display); font-size: 26px; font-weight: 500; margin-bottom: 10px; letter-spacing: -0.02em; color: var(--paper-100); }
@@ -1460,6 +1491,7 @@ img, iframe, video, svg { max-width: 100%; }
 @media (max-width: 560px) {
     .footer-grid { grid-template-columns: 1fr; }
     .form-row { grid-template-columns: 1fr; }
+    .owner-card { flex-direction: column; gap: 16px; padding: 22px 18px; }
 }
 @media (max-width: 480px) {
     .hero-actions { flex-direction: column; align-items: stretch; width: 100%; }

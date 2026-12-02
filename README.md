@@ -2,7 +2,7 @@
 
 A movie & TV **discovery** front-end: browse what's new and what's good, add to a list, and press play. Plain HTML, CSS and JavaScript — no build step, no framework, nothing to install.
 
-> **Version:** 1.5.0 · **Data:** The Movie Database (TMDB) · **Playback:** eighteen third-party embed providers
+> **Version:** 1.6.0 · **Data:** The Movie Database (TMDB) · **Playback:** eighteen third-party embed providers
 
 ---
 
@@ -22,7 +22,16 @@ The full token set lives at the top of `css/style.css`; re-theming is a matter o
 
 ---
 
-## What's new in 1.5.0
+## What's new in 1.6.0
+
+- **Every page works on every host.** The first Cloudflare Pages deploy looped forever on `/about`, `/contact` and the legal pages because `_redirects` rewrote a clean URL back to its `.html` file while Pages was already redirecting `.html` to the clean URL. `_redirects` now only maps aliases; Pages serves clean URLs natively, Apache gets them from `.htaccess`, and the `.html` links keep GitHub Pages working.
+- **SEO pass.** Clean canonical URLs on `https://filoox.pages.dev/`, a real PNG social card (1200×630), Open Graph and Twitter tags on every page, JSON-LD for the site, about, contact, the full 10-question FAQ and the legal pages, plus a refreshed `sitemap.xml` and `robots.txt`.
+- **Owner and design story on About.** A "Who runs FilooX" card with real contact details, and a "The design" section that explains the ink/paper/amber system, the type pairing, the perforation rule and the quiet motion.
+- **New logo.** The F is drawn as a vertical film strip with three sprocket holes and a tungsten-amber crossbar. New SVG lockup, mark and favicon, plus PNG app icons and the social card.
+- **Security.** Content-Security-Policy, HSTS, COOP, Permissions-Policy, `nosniff` and frame denial on both Apache and Cloudflare; config files blocked on Apache; the contact form now hands the message to the visitor's own mail app instead of pretending to submit it.
+- **Footer.** The version number is gone, the placeholder social links are replaced with the real GitHub, personal site and email, and the copyright line credits the author.
+
+### 1.5.0
 
 - **Eighteen sources, every one reachable.** The player now carries 18 providers instead of 6: VidLink, VidNest, VidFast, VixSrc, eight VidSrc network domains, 2Embed and its mirror, SuperEmbed, VidAPI and VidBinge. Each one answered with a real player page on 2026-12-01 and none of them blocks framing, so switching is a real fallback rather than a decorative list.
 - **The sources you missed are back.** `vidsrc.to` and `vidsrc.me` both respond again and are restored. The hosts that are still gone (`vidsrc.icu`, `vidsrc.pro`, `vidsrc.xyz`, `vidsrc.in`, `vidsrc.vip`, `vidsrc.cc`, `moviesapi.club`, `embed.su`, `111movies`, `autoembed`, `hexa`, `rivestream`, `videasy`) are not in the list.
@@ -114,9 +123,9 @@ filoox/
 ├── robots.txt
 ├── sitemap.xml
 ├── manifest.webmanifest
-├── .htaccess                  # Apache: caching, gzip, clean URLs, 404
+├── .htaccess                  # Apache: clean URLs, 404, security headers, cache
 ├── _headers                   # Cloudflare Pages: security + cache headers
-├── _redirects                 # Cloudflare Pages: clean-URL rewrites
+├── _redirects                 # Cloudflare Pages: aliases only, no .html rewrites
 │
 ├── includes/
 │   ├── header.html            # Header, mobile drawer, notification panel
@@ -132,10 +141,14 @@ filoox/
 │   └── app.js                 # Search, rows, collections, player, watchlist
 │
 ├── assets/
-│   ├── logo.svg               # Full lockup
-│   ├── logo-mark.svg          # Square mark
+│   ├── filoox-logo.svg        # Full lockup (mark + wordmark)
+│   ├── logo-mark.svg          # Square mark used in the chrome
 │   ├── favicon.svg
-│   └── og-image.svg           # 1200×630 social card
+│   ├── icon-192.png           # PWA icon
+│   ├── icon-512.png           # PWA icon + JSON-LD logo
+│   ├── apple-touch-icon.png   # 180×180
+│   ├── og-image.svg           # Source of the social card
+│   └── og-image.png           # 1200×630 social card
 │
 └── README.md
 ```
@@ -171,9 +184,9 @@ Then open `http://localhost:8080`.
 3. Pick the repository. Framework preset: **None**. Build command: *(empty)*. Output directory: `/`.
 4. Deploy.
 
-`_headers` sets a strict referrer policy, security headers, a one-year immutable cache for CSS/JS/SVG, and `no-store` for HTML so a deploy is visible immediately. `_redirects` maps `/about` → `/about.html` (and the rest) with a `200` rewrite, so URLs stay clean without `.htaccess`.
+`_headers` sets the security policy (CSP, HSTS, COOP, Permissions-Policy, `nosniff`), a one-year immutable cache for CSS/JS/images, and `no-store` for HTML so a deploy is visible immediately. `_redirects` only maps aliases — `/privacy` → `/privacy-policy`, `/movies` → `/?type=movie`, trailing slashes. It deliberately never rewrites a clean URL back to its `.html` file: Cloudflare Pages already serves `/about` from `about.html` and 308-redirects `about.html` to `/about`, so doing both creates an infinite loop.
 
-`.htaccess` still works on Apache hosts and is ignored everywhere else.
+`.htaccess` provides the same clean URLs, custom 404 page and security headers on Apache, and is ignored by Pages and GitHub Pages. GitHub Pages ignores both `_redirects` and `_headers`; because every internal link keeps its `.html` extension, the pages still resolve there and `404.html` is served automatically.
 
 ---
 
@@ -181,23 +194,22 @@ Then open `http://localhost:8080`.
 
 | What | Where |
 |------|-------|
-| App version | `js/config.js` → `FIL.VERSION` (also rendered in the footer) |
+| App version | `js/config.js` → `FIL.VERSION` (used by the notification store; not shown in the footer) |
 | TMDB API key | `js/config.js` → `FIL.TMDB.API_KEY` (used by `app.js` and `notifications.js`) |
 | Notification refresh interval | `js/config.js` → `FIL.NOTIF_TTL` |
 | Embed providers | `js/app.js` → `CONFIG.SERVERS` |
 | Curated collections | `js/app.js` → `CONFIG.COLLECTIONS` |
 | Platform chips | `js/app.js` → `CONFIG.PLATFORMS` |
 | Colour, type, spacing | `css/style.css` → `:root` |
-| Canonical domain, OG image | `<head>` of each page |
+| Canonical domain, OG image | `<head>` of each page, `sitemap.xml`, `robots.txt` |
+| Contact address | `contact.html`, `dmca.html`, `js/components.js`, `includes/footer.html` |
 
-**Cache busting:** assets are referenced as `css/style.css?v=1.5.0` and `js/*.js?v=1.5.0`. Bump that query in every HTML file (and `FIL.VERSION`) whenever you edit CSS or JS — both Apache and the Cloudflare `_headers` file cache them for a year.
+**Cache busting:** assets are referenced as `css/style.css?v=1.6.0` and `js/*.js?v=1.6.0`. Bump that query in every HTML file (and `FIL.VERSION`) whenever you edit CSS or JS — both Apache and the Cloudflare `_headers` file cache them for a year.
 
 ### Before going live
 
-- [ ] Replace `https://johirxofficial.github.io/filoox/` with your real domain in every page's `<link rel="canonical">`, Open Graph / Twitter tags, `sitemap.xml` and `robots.txt`.
-- [ ] Replace the example addresses `support@filoox.example` and `dmca@filoox.example`.
-- [ ] Add real social URLs in `includes/footer.html`.
-- [ ] Export `assets/og-image.svg` to a 1200×630 JPG/PNG — some platforms refuse SVG previews.
+- [ ] If you move to a custom domain, update the canonical URLs in every `<head>`, plus `sitemap.xml` and `robots.txt`.
+- [ ] Keep `_headers` and `_redirects` at the repository root — Cloudflare only reads them there.
 - [ ] Move the TMDB key behind a small proxy; keys shipped in front-end JavaScript are public.
 
 ---
@@ -217,6 +229,14 @@ Server tabs are a single scrollable row (wheel, drag, arrow keys) so 18 provider
 ---
 
 ## Changelog
+
+### 1.6.0
+- **Hosting:** removed the `_redirects` clean-URL rewrites that caused an infinite loop on Cloudflare Pages; the file now maps aliases only. `.htaccess` keeps clean URLs, a trailing-slash redirect, `/index.html` → `/`, the custom 404 page and the same security headers on Apache.
+- **SEO:** canonical and Open Graph URLs moved to `https://filoox.pages.dev/` with clean paths, a 1200×630 PNG social card, image dimensions and alt text, JSON-LD for the site, about, contact, FAQ (all 10 questions) and legal pages, and an updated sitemap and robots file.
+- **About:** added the "Who runs FilooX" card and a "The design" section describing the ink/paper/amber system, the type pairing, the perforation rule and the quiet motion; stats corrected to 18 sources and 53 collections.
+- **Logo:** new F film-strip mark with sprocket holes and an amber crossbar; new lockup, mark, favicon, PNG icons and social card.
+- **Security:** CSP, HSTS, COOP, Permissions-Policy and `nosniff` on both hosts; `.htaccess` blocks `_redirects`, `_headers`, `.htaccess` and the README; external links use `noopener`; the contact form now opens the visitor's mail app with a prefilled message.
+- **Footer:** version removed, real GitHub/site/email links, and a built-by credit.
 
 ### 1.5.0
 - **Sources:** expanded from 6 to 18 providers — VidLink, VidNest, VidFast, VixSrc, VidSrc (net, to, win, rip, nl, me, bz, pm, work), 2Embed, 2Embed Skin, SuperEmbed, VidAPI, VidBinge. Every host was fetched on 2026-12-01 and returned a real player page for both a movie and an episode with no frame-blocking headers.
@@ -263,4 +283,4 @@ FilooX is a **discovery interface only** — it does not host, upload or store v
 - No analytics, no tracking scripts, no cookies of our own.
 - The TMDB key is public by design in this build — proxy it before you care about the quota.
 
-© FilooX.
+© FilooX. Built by [johirxofficial](https://github.com/johirxofficial).

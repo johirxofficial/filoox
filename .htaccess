@@ -1,15 +1,23 @@
 # ==========================================================================
-# FilooX — Apache configuration (.htaccess)
-# Works with XAMPP / Apache 2.4+. Safe to delete if your host doesn't allow it.
+# FilooX - Apache configuration (.htaccess)
+# Apache 2.4+ / XAMPP. Cloudflare Pages and GitHub Pages ignore this file;
+# _redirects and _headers carry the equivalent rules for those hosts.
 # ==========================================================================
 
-# ---- Default document -----------------------------------------------------
+# ---- Defaults & hardening -------------------------------------------------
 DirectoryIndex index.html
+Options -Indexes -MultiViews
+ServerSignature Off
 
 # ---- Custom error pages ---------------------------------------------------
-# Path is relative to the web root. This build lives in /filoox/ on XAMPP.
-# Deploying at a domain root (Cloudflare Pages, Netlify, GitHub Pages)? Use /404.html.
-ErrorDocument 404 /filoox/404.html
+# This build lives in /filoox/ on XAMPP but at the domain root on a real host.
+# Pick the right path for the current URL so both deployments show the page.
+<If "%{REQUEST_URI} =~ m#^/filoox/#">
+    ErrorDocument 404 /filoox/404.html
+</If>
+<Else>
+    ErrorDocument 404 /404.html
+</Else>
 
 # ---- Correct MIME types ---------------------------------------------------
 <IfModule mod_mime.c>
@@ -19,15 +27,33 @@ ErrorDocument 404 /filoox/404.html
     AddType application/xml .xml
 </IfModule>
 
-# ---- Clean URLs: allow /about to serve about.html -------------------------
+# ---- Clean URLs -----------------------------------------------------------
+# /about      -> about.html (internal rewrite, no redirect)
+# /about/     -> /about      (301, keeps one URL per page)
+# .html links are left alone: they work on Apache, GitHub Pages and Pages.
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    # Don't rewrite real files or directories
+
+    # /index.html and /index are the directory root, not separate pages.
+    RewriteCond %{THE_REQUEST} \s/+([^?\s]*/)?index(\.html)?[\s?] [NC]
+    RewriteRule ^ /%1 [R=301,L]
+
+    # Drop a trailing slash from anything that is not a real directory.
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} ^(.+?)/+$
+    RewriteRule ^ %1 [R=301,L]
+
+    # Serve the matching .html file without changing the address bar.
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME}\.html -f
     RewriteRule ^(.+?)/?$ $1.html [L]
 </IfModule>
+
+# ---- Block config and docs from being served as content -------------------
+<FilesMatch "^(\.htaccess|_redirects|_headers|README\.md)$">
+    Require all denied
+</FilesMatch>
 
 # ---- Gzip / Deflate compression -------------------------------------------
 <IfModule mod_deflate.c>
@@ -38,8 +64,8 @@ ErrorDocument 404 /filoox/404.html
 </IfModule>
 
 # ---- Browser caching ------------------------------------------------------
-# Everything versioned with ?v=… is cached hard; HTML always revalidates so a
-# new release shows up the moment it is uploaded.
+# CSS/JS are versioned with ?v=. HTML always revalidates so a new release is
+# visible on the next request. Images get a shorter window than scripts.
 <IfModule mod_expires.c>
     ExpiresActive On
     ExpiresByType text/css                "access plus 1 year"
@@ -55,11 +81,18 @@ ErrorDocument 404 /filoox/404.html
 </IfModule>
 
 # ---- Security + cache-control headers -------------------------------------
+# Mirrors _headers for Cloudflare Pages. CSP keeps inline handlers/styles
+# because the app uses them, but locks scripts, frames and connections to the
+# hosts this site actually needs.
 <IfModule mod_headers.c>
-    Header set X-Content-Type-Options "nosniff"
-    Header set X-Frame-Options "SAMEORIGIN"
-    Header set Referrer-Policy "strict-origin-when-cross-origin"
-    Header set Permissions-Policy "geolocation=(), microphone=(self)"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(self), geolocation=(), payment=(), usb=()"
+    Header always set Cross-Origin-Opener-Policy "same-origin"
+    Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https://image.tmdb.org https://upload.wikimedia.org https://www.svgrepo.com; connect-src 'self' https://api.themoviedb.org; frame-src https:; media-src https: blob:; form-action 'self' mailto:; frame-ancestors 'self'; manifest-src 'self'"
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    Header unset X-Powered-By
 
     # HTML must never be served stale.
     <FilesMatch "\.html$">

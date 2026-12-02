@@ -3,7 +3,7 @@
    Single source of truth for shared, site-wide settings.
    Loaded on EVERY page, before components.js / notifications.js / app.js.
 
-   ▸ Bump FIL.VERSION when you ship a change (it is shown in the footer).
+   ▸ Bump FIL.VERSION when you ship a change (used by the notification store).
    ▸ Replace FIL.TMDB.API_KEY with your own key before going live.
    ========================================================================== */
 (function () {
@@ -12,7 +12,7 @@
     var FIL = window.FILOOX = window.FILOOX || {};
 
     /* App version ---------------------------------------------------------- */
-    FIL.VERSION = '1.5.0';
+    FIL.VERSION = '1.6.0';
 
     /* TMDB credentials + image CDN ---------------------------------------- */
     FIL.TMDB = {

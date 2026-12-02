@@ -2,7 +2,7 @@
    FilooX · components.js
    Loads the shared header & footer partials (includes/*.html) into every page,
    then wires up shared UI: mobile drawer, search redirect, back-to-top,
-   footer year & version, FAQ accordion, and the contact form.
+   footer year, FAQ accordion, and the contact form.
    Dispatches "filoox:ready" once the partials are in the DOM.
    ========================================================================== */
 (function () {
@@ -179,14 +179,6 @@
         if (el) el.textContent = String(new Date().getFullYear());
     }
 
-    /* ------------------------------ app version ---------------------------- */
-    function setVersion() {
-        var v = (window.FILOOX && window.FILOOX.VERSION) || '';
-        if (!v) return;
-        var els = document.querySelectorAll('.app-version');
-        for (var i = 0; i < els.length; i++) { els[i].textContent = 'v' + v; }
-    }
-
     /* ---------------------------- FAQ accordion ---------------------------- */
     function wireFaq() {
         $$('.faq-q').forEach(function (q) {
@@ -215,19 +207,41 @@
     }
 
     /* ---------------------------- contact form ----------------------------- */
+    /* There is no backend on a static host, so the form hands the message to
+       the visitor's own mail app. Nothing is uploaded anywhere. */
     function wireContactForm() {
         var form = document.getElementById('contact-form');
         if (!form) return;
         form.addEventListener('submit', function (e) {
             e.preventDefault();
             var note = document.getElementById('form-status');
-            var name = (form.querySelector('[name="name"]') || {}).value || '';
+            var read = function (name) {
+                var el = form.querySelector('[name="' + name + '"]');
+                return el ? el.value.trim() : '';
+            };
+            var name = read('name');
+            var email = read('email');
+            var topic = read('topic') || 'General question';
+            var message = read('message');
+
+            if (!name || !email || !message) {
+                if (note) {
+                    note.style.display = 'block';
+                    note.innerHTML = '<i class="fas fa-circle-exclamation"></i> Please add your name, email and a message.';
+                }
+                return;
+            }
+
+            var subject = '[FilooX] ' + topic + ' — ' + name;
+            var body = 'Name: ' + name + '\nEmail: ' + email + '\nTopic: ' + topic + '\n\n' + message + '\n';
+            var href = 'mailto:johirxofficial@gmail.com?subject=' + encodeURIComponent(subject) +
+                '&body=' + encodeURIComponent(body);
+
             if (note) {
                 note.style.display = 'block';
-                note.innerHTML = '<i class="fas fa-circle-check"></i> Thanks' + (name ? ', ' + name : '') +
-                    '! Your message has been received. This is a demo form — connect it to your mail/backend to go live.';
+                note.innerHTML = '<i class="fas fa-envelope-open-text"></i> Opening your email app with the message ready to send. If nothing happens, write to <a href="mailto:johirxofficial@gmail.com">johirxofficial@gmail.com</a>.';
             }
-            form.reset();
+            window.location.href = href;
         });
     }
 
@@ -244,7 +258,6 @@
         wireFaq();
         wireContactForm();
         setYear();
-        setVersion();
 
         document.documentElement.setAttribute('data-site-ready', 'true');
         document.dispatchEvent(new CustomEvent('filoox:ready'));

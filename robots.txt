@@ -1,14 +1,12 @@
 # robots.txt for FilooX
-# https://johirxofficial.github.io/filoox/
+# https://filoox.pages.dev/
 
 User-agent: *
 Allow: /
 Disallow: /includes/
+Disallow: /_redirects
+Disallow: /_headers
+Disallow: /.htaccess
+Disallow: /README.md
 
-# Block nothing important — this is a public streaming index.
-User-agent: *
-Allow: /assets/
-Allow: /css/
-Allow: /js/
-
-Sitemap: https://johirxofficial.github.io/filoox/sitemap.xml
+Sitemap: https://filoox.pages.dev/sitemap.xml

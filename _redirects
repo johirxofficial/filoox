@@ -1,28 +1,36 @@
 # ==========================================================================
-# FilooX — Cloudflare Pages redirects
-# 200 = rewrite (URL stays clean), 301 = permanent move.
+# FilooX - Cloudflare Pages redirects
+#
+# Cloudflare Pages serves /about from about.html automatically ("pretty
+# URLs") and 308-redirects /about.html to /about. Never rewrite a clean URL
+# back to its .html file here - that is what caused an infinite redirect
+# loop on the first deploy.
+#
+# This file only maps aliases and legacy paths. 301 = permanent move.
+# GitHub Pages ignores this file, which is why every internal link keeps its
+# .html extension: /about.html works on GitHub Pages, Apache and Pages.
 # ==========================================================================
 
-/about                /about.html                200
-/contact              /contact.html              200
-/faq                  /faq.html                  200
-/privacy              /privacy-policy.html       200
-/privacy-policy       /privacy-policy.html       200
-/terms                /terms-of-service.html     200
-/terms-of-service     /terms-of-service.html     200
-/dmca                 /dmca.html                 200
-/disclaimer           /disclaimer.html           200
+# Root aliases
+/home                 /                    301
+/index.html           /                    301
 
-/home                 /index.html                200
-/movies               /index.html?type=movie     200
-/tv                   /index.html?type=tv        200
-/my-list              /index.html?mylist=1       200
+# Section aliases
+/movies               /?type=movie         301
+/tv                   /?type=tv            301
+/my-list              /?mylist=1           301
 
-# Trailing-slash variants of the same pages
-/about/               /about.html                200
-/contact/             /contact.html              200
-/faq/                 /faq.html                  200
-/privacy/             /privacy-policy.html       200
-/terms/               /terms-of-service.html     200
-/dmca/                /dmca.html                 200
-/disclaimer/          /disclaimer.html           200
+# Short legal aliases
+/privacy              /privacy-policy      301
+/terms                /terms-of-service    301
+
+# Trailing-slash variants (Pages does not normalise these on its own)
+/about/               /about               301
+/contact/             /contact             301
+/faq/                 /faq                 301
+/privacy/             /privacy-policy      301
+/privacy-policy/      /privacy-policy      301
+/terms/               /terms-of-service    301
+/terms-of-service/    /terms-of-service    301
+/dmca/                /dmca                301
+/disclaimer/          /disclaimer          301
