@@ -1,6 +1,6 @@
 /* ==========================================================================
    FilooX — a late-night film archive
-   Global stylesheet · v1.6.1
+   Global stylesheet · v1.6.3
    Direction: warm ink, paper type, tungsten amber. Serif titles, quiet chrome,
    one bright element per screen, a film-perforation rule as the signature.
    Sections: tokens · base · utilities · chrome · notifications · platforms ·
@@ -1323,6 +1323,111 @@ button { cursor: pointer; background: none; border: none; touch-action: manipula
 .cta-strip h2 { font-family: var(--font-display); font-size: 26px; font-weight: 500; margin-bottom: 10px; letter-spacing: -0.02em; color: var(--paper-100); }
 .cta-strip p { color: var(--paper-400); font-size: 14px; margin-bottom: 22px; max-width: 520px; margin-left: auto; margin-right: auto; }
 
+/* --------------------------------------------------------------- INSTALL */
+body.install-open { overflow: hidden; }
+
+.install-veil {
+    position: fixed; inset: 0; z-index: 7000;
+    background: rgba(10, 9, 8, 0.72);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    opacity: 0; transition: opacity var(--t-base);
+}
+.install-veil.open { opacity: 1; }
+
+.install-popup {
+    position: fixed; z-index: 7001;
+    top: 50%; left: 50%;
+    width: min(460px, calc(100vw - 32px));
+    background: var(--ink-850);
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-xl);
+    padding: 28px 28px 24px;
+    box-shadow: var(--shadow-xl);
+    max-height: min(90vh, 640px); overflow-y: auto; overscroll-behavior: contain;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transform: translate(-50%, -50%) translateY(12px);
+    transition: opacity var(--t-base), transform var(--t-base), visibility var(--t-base);
+}
+.install-popup.open {
+    opacity: 1; visibility: visible; pointer-events: auto;
+    transform: translate(-50%, -50%) translateY(0);
+}
+.install-popup-close {
+    position: absolute; top: 14px; right: 14px;
+    width: 34px; height: 34px; border-radius: var(--r-md);
+    border: 1px solid var(--line-1); color: var(--paper-400);
+    display: flex; align-items: center; justify-content: center;
+    transition: var(--t-fast);
+}
+.install-popup-close:hover { border-color: var(--line-2); color: var(--paper-100); background: var(--ink-800); }
+.install-popup-head { display: flex; gap: 16px; align-items: flex-start; padding-right: 34px; }
+.install-popup-icon { width: 56px; height: 56px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--ink-800); flex-shrink: 0; }
+.install-popup-kicker { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 500; color: var(--amber); margin-bottom: 6px; }
+.install-popup h2 { font-family: var(--font-display); font-size: 24px; font-weight: 500; line-height: 1.1; letter-spacing: -0.02em; color: var(--paper-100); }
+.install-popup-lead { color: var(--paper-400); font-size: 13.5px; line-height: 1.7; margin: 16px 0 14px; }
+.install-popup-list { list-style: none; display: flex; flex-direction: column; gap: 9px; margin-bottom: 20px; }
+.install-popup-list li { display: flex; gap: 10px; align-items: flex-start; color: var(--paper-300); font-size: 13px; line-height: 1.5; }
+.install-popup-list i { color: var(--amber); font-size: 12px; width: 16px; text-align: center; margin-top: 2px; }
+.install-popup-actions { display: flex; gap: 9px; }
+.install-popup-primary { flex: 1; }
+.install-popup-quiet { flex: 0 0 auto; }
+.install-popup-note { margin-top: 12px; font-size: 11.5px; color: var(--paper-500); min-height: 16px; }
+
+/* Install page */
+.install-hero { padding-bottom: 28px; }
+.install-hero-card {
+    display: grid; grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 28px; align-items: center;
+    background: var(--ink-850); border: 1px solid var(--line-1);
+    border-radius: var(--r-xl); padding: 30px; margin-bottom: 22px;
+}
+.install-hero-app { display: flex; gap: 20px; align-items: center; min-width: 0; }
+.install-hero-icon { width: 92px; height: 92px; border-radius: 22px; border: 1px solid var(--line-2); background: var(--ink-800); flex-shrink: 0; }
+.install-hero-copy h2 { font-family: var(--font-display); font-size: 30px; font-weight: 500; letter-spacing: -0.02em; color: var(--paper-100); }
+.install-hero-copy p { color: var(--paper-400); font-size: 13.5px; margin-top: 2px; }
+.install-hero-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.install-hero-badges span { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 500; color: var(--paper-300); border: 1px solid var(--line-1); background: var(--ink-800); padding: 3px 9px; border-radius: var(--radius-pill); }
+.install-hero-badges i { color: var(--amber); font-size: 9px; }
+.install-hero-action { display: flex; flex-direction: column; gap: 10px; }
+.install-status { display: flex; gap: 11px; align-items: flex-start; background: var(--ink-800); border: 1px solid var(--line-1); border-radius: var(--r-lg); padding: 13px 14px; }
+.install-status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); margin-top: 6px; flex-shrink: 0; }
+.install-status[data-state="installed"] .install-status-dot { background: var(--ok); }
+.install-status[data-state="steps"] .install-status-dot { background: var(--paper-500); }
+.install-status strong { display: block; font-size: 13px; font-weight: 500; color: var(--paper-100); margin-bottom: 2px; }
+.install-status > div > span { display: block; font-size: 12px; color: var(--paper-500); line-height: 1.5; }
+.install-run { min-height: 42px; }
+.install-fineprint { font-size: 11.5px; color: var(--paper-500); text-align: center; line-height: 1.5; }
+
+.install-steps-card {
+    background: var(--ink-850); border: 1px solid var(--line-1);
+    border-radius: var(--r-xl); padding: 28px; margin-bottom: 22px;
+    scroll-margin-top: calc(var(--nav-h) + 20px);
+}
+.install-steps-head h2 { font-family: var(--font-display); font-size: 26px; font-weight: 500; letter-spacing: -0.02em; color: var(--paper-100); }
+.install-steps-head p { color: var(--paper-400); font-size: 13.5px; margin-top: 4px; }
+.install-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 20px 0 22px; border-bottom: 1px solid var(--line-1); padding-bottom: 12px; }
+.install-tab { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: var(--r-md); border: 1px solid var(--line-1); background: var(--ink-800); color: var(--paper-400); font-size: 12.5px; font-weight: 500; transition: var(--t-fast); }
+.install-tab:hover { border-color: var(--line-2); color: var(--paper-100); }
+.install-tab.active { background: var(--amber-dim); border-color: var(--amber-line); color: var(--amber-bright); }
+.install-tab i { font-size: 13px; }
+.install-panel { display: none; }
+.install-panel.active { display: block; }
+.install-step-list { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.install-step-list li { display: flex; gap: 12px; align-items: flex-start; background: var(--ink-800); border: 1px solid var(--line-1); border-radius: var(--r-lg); padding: 14px 15px; }
+.install-step-num { width: 26px; height: 26px; border-radius: var(--r-sm); background: var(--amber-dim); border: 1px solid var(--amber-line); color: var(--amber); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.install-step-list strong { display: block; font-size: 13.5px; font-weight: 500; color: var(--paper-100); margin-bottom: 3px; }
+.install-step-list p { color: var(--paper-500); font-size: 12.5px; line-height: 1.55; }
+.install-panel-note { display: flex; gap: 8px; align-items: flex-start; margin-top: 16px; color: var(--paper-500); font-size: 12px; line-height: 1.6; }
+.install-panel-note i { color: var(--amber); margin-top: 3px; }
+.install-panel-note strong { color: var(--paper-300); font-weight: 500; }
+
+.install-features { margin-bottom: 22px; }
+.install-good { background: var(--ink-850); border: 1px solid var(--line-1); border-radius: var(--r-xl); padding: 28px; margin-bottom: 8px; }
+.install-good h2 { font-family: var(--font-display); font-size: 24px; font-weight: 500; letter-spacing: -0.02em; color: var(--paper-100); margin-bottom: 16px; }
+.install-good-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.install-good-grid strong { display: block; font-size: 13.5px; font-weight: 500; color: var(--paper-200); margin-bottom: 5px; }
+.install-good-grid p { color: var(--paper-500); font-size: 12.5px; line-height: 1.65; }
+
 /* ----------------------------------------------------- OVERFLOW SAFETY NET */
 .player-controls, .server-tabs, .server-tab, .ep-row, .ep-input-box,
 .fv-tabs, .lang-tabs, .social-bar, .qv-actions, .stat-item { min-width: 0; max-width: 100%; }
@@ -1487,6 +1592,27 @@ img, iframe, video, svg { max-width: 100%; }
     .footer-brand { grid-column: 1 / -1; }
     .footer-bottom { flex-direction: column; align-items: flex-start; }
     .cta-strip { padding: 28px 20px; }
+    .install-hero-card { grid-template-columns: 1fr; gap: 22px; }
+    .install-step-list { grid-template-columns: 1fr; }
+    .install-good-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+    .install-popup {
+        top: auto; left: 0; right: 0; bottom: 0;
+        width: 100%; max-width: 100%; max-height: 88vh;
+        border-radius: var(--r-xl) var(--r-xl) 0 0;
+        border-left: none; border-right: none; border-bottom: none;
+        padding: 24px 20px calc(20px + env(safe-area-inset-bottom));
+        transform: translateY(100%);
+    }
+    .install-popup.open { transform: translateY(0); }
+    .install-popup-actions { flex-direction: column; }
+    .install-popup-quiet { width: 100%; }
+    .install-hero-card { padding: 22px 18px; }
+    .install-hero-app { flex-direction: column; text-align: center; }
+    .install-hero-badges { justify-content: center; }
+    .install-steps-card, .install-good { padding: 22px 18px; }
+    .install-tab { flex: 1 1 auto; justify-content: center; padding: 8px 10px; }
 }
 @media (max-width: 560px) {
     .footer-grid { grid-template-columns: 1fr; }

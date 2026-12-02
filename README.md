@@ -1,8 +1,8 @@
 # FilooX — a late-night film archive
 
-A movie & TV **discovery** front-end: browse what's new and what's good, add to a list, and press play. Plain HTML, CSS and JavaScript — no build step, no framework, nothing to install.
+A movie & TV **discovery** front-end: browse what's new and what's good, add to a list, and press play. Plain HTML, CSS and JavaScript — no build step, no framework. It also installs as a browser app (PWA) when you want a home-screen icon and an offline shell.
 
-> **Version:** 1.6.1 · **Data:** The Movie Database (TMDB) · **Playback:** eighteen third-party embed providers
+> **Version:** 1.6.3 · **Data:** The Movie Database (TMDB) · **Playback:** eighteen third-party embed providers
 
 ---
 
@@ -22,7 +22,17 @@ The full token set lives at the top of `css/style.css`; re-theming is a matter o
 
 ---
 
-## What's new in 1.6.0
+## What's new in 1.6.3
+
+- **The footer Search button works.** On mobile, tapping Search in the bottom nav now opens the header search panel, keeps the navbar visible while it is open, and focuses the field. The outside-click handler no longer closes the panel the router just opened, and `?search=1` opens it early instead of waiting for the hero and rails.
+- **The suggestion list matches the field.** The dropdown is measured against the live search bar on every open, resize and scroll: same width, same left edge, inside the viewport, with a height that fits the space below (or flips above). Verified at 390 px and 320 px with no horizontal overflow.
+- **Server buttons respond to the mouse again.** The horizontal rails used to add `rail-dragging` on `pointerdown`, which set `pointer-events: none` on every button inside the rail — so a click never reached a server tab. Drag mode now starts only after a deliberate 6 px move, and a simple click always reaches the button. Verified on the full player with 18 scrollable sources.
+- **A real install system.** `install.html` is a dedicated install page with live status, Android / iPhone-iPad / desktop instructions, and a primary action that uses the browser's native prompt when it exists. A quiet install sheet is injected on every page: bottom sheet on phones, centered card on desktop, with a 30-day dismissal and a 7-day auto-show window (home page, after 4.5 s, when the browser offers a native prompt or on iOS where install is manual).
+- **Service worker + offline shell.** `sw.js` precaches the app shell, includes, icons, manifest and `offline.html`; navigations are network-first with a cached-page/offline fallback; same-origin assets and partials use stale-while-revalidate; cross-origin TMDB images, fonts and CDNs are never intercepted. `worker-src 'self'` was added to both CSPs and `sw.js` is served `no-cache`.
+- **Manifest polish.** Added a stable `id`, `start_url`, `scope`, `display_override`, `launch_handler`, `prefer_related_applications`, and a shortcut set for Movies, TV and My List.
+- **Discoverability.** The mobile drawer and footer now carry an "Install app" entry, and any future element can opt in with `data-install-app`.
+
+### 1.6.0
 
 - **Every page works on every host.** The first Cloudflare Pages deploy looped forever on `/about`, `/contact` and the legal pages because `_redirects` rewrote a clean URL back to its `.html` file while Pages was already redirecting `.html` to the clean URL. `_redirects` now only maps aliases; Pages serves clean URLs natively, Apache gets them from `.htaccess`, and the `.html` links keep GitHub Pages working.
 - **SEO pass.** Clean canonical URLs on `https://filoox.pages.dev/`, a real PNG social card (1200×630), Open Graph and Twitter tags on every page, JSON-LD for the site, about, contact, the full 10-question FAQ and the legal pages, plus a refreshed `sitemap.xml` and `robots.txt`.
@@ -115,14 +125,17 @@ filoox/
 ├── about.html
 ├── contact.html
 ├── faq.html
+├── install.html                # PWA install page + device instructions
 ├── privacy-policy.html
 ├── terms-of-service.html
 ├── dmca.html
 ├── disclaimer.html
 ├── 404.html
+├── offline.html                # Offline fallback served by the service worker
 ├── robots.txt
 ├── sitemap.xml
 ├── manifest.webmanifest
+├── sw.js                       # Service worker: precache, offline, asset cache
 ├── .htaccess                  # Apache: clean URLs, 404, security headers, cache
 ├── _headers                   # Cloudflare Pages: security + cache headers
 ├── _redirects                 # Cloudflare Pages: aliases only, no .html rewrites
@@ -138,6 +151,7 @@ filoox/
 │   ├── config.js              # App version + TMDB credentials
 │   ├── components.js          # Partial loader, drawer, FAQ, contact form
 │   ├── notifications.js       # Notification feed, badge, panel, play
+│   ├── install.js             # PWA prompt, install sheet, SW registration
 │   └── app.js                 # Search, rows, collections, player, watchlist
 │
 ├── assets/
@@ -153,7 +167,7 @@ filoox/
 └── README.md
 ```
 
-The header and footer are injected from `includes/` with `fetch()`, so the site must be served over **http://** — opening `index.html` from disk will leave the page without chrome.
+The header and footer are injected from `includes/` with `fetch()`, so the site must be served over **http://** — opening `index.html` from disk will leave the page without chrome. The service worker also needs `http://localhost` or HTTPS; it will not register from `file://`.
 
 ---
 
@@ -201,10 +215,13 @@ Then open `http://localhost:8080`.
 | Curated collections | `js/app.js` → `CONFIG.COLLECTIONS` |
 | Platform chips | `js/app.js` → `CONFIG.PLATFORMS` |
 | Colour, type, spacing | `css/style.css` → `:root` |
+| Install sheet timing / dismissal | `js/install.js` → `DISMISS_DAYS`, `SEEN_DAYS`, the 4.5 s auto-show |
+| Service-worker cache version | `sw.js` → `CACHE` (bump with the asset version) |
+| PWA metadata | `manifest.webmanifest` |
 | Canonical domain, OG image | `<head>` of each page, `sitemap.xml`, `robots.txt` |
 | Contact address | `contact.html`, `dmca.html`, `js/components.js`, `includes/footer.html` |
 
-**Cache busting:** assets are referenced as `css/style.css?v=1.6.1` and `js/*.js?v=1.6.1`. Bump that query in every HTML file (and `FIL.VERSION`) whenever you edit CSS or JS — both Apache and the Cloudflare `_headers` file cache them for a year.
+**Cache busting:** assets are referenced as `css/style.css?v=1.6.3` and `js/*.js?v=1.6.3`. Bump that query in every HTML file (and `FIL.VERSION`) whenever you edit CSS or JS — both Apache and the Cloudflare `_headers` file cache them for a year. Also bump `CACHE` in `sw.js` so the previous precache is replaced, and keep `manifest.webmanifest` icon URLs on the same version.
 
 ### Before going live
 
@@ -222,13 +239,21 @@ Then open `http://localhost:8080`.
 | ≤ 1024px | Drawer menu appears |
 | ≤ 860px | Hero stacks: art behind, copy in front |
 | ≤ 768px | Bottom navigation, collapsible search, notification bottom sheet |
+| ≤ 600px | Install sheet becomes a full-width bottom sheet |
 | ≤ 480px | Compact cards, stacked hero actions |
 
-Server tabs are a single scrollable row (wheel, drag, arrow keys) so 18 providers never wrap into the video; episode inputs, language tabs and notification rows all use `min-width: 0` so nothing can push the page sideways.
+Server tabs are a single scrollable row (wheel, drag, arrow keys) so 18 providers never wrap into the video; episode inputs, language tabs and notification rows all use `min-width: 0` so nothing can push the page sideways. On the install page, the hero, step list and good-to-know grid collapse to one column at ≤ 768 px.
 
 ---
 
 ## Changelog
+
+### 1.6.3
+- **Mobile search:** the bottom-nav Search button opens the header panel and keeps the navbar visible; the outside-click handler ignores the search trigger; `?search=1` opens before the hero/rails load. The suggestion panel now uses the live search bar's width and left edge at 390 px and 320 px, stays inside the viewport, and never causes horizontal overflow.
+- **Player:** server-tab clicks work with a real mouse again. The rail only enters drag mode after a 6 px move, so `pointerdown` no longer applies `pointer-events: none` to the buttons before the click lands.
+- **PWA install:** new `install.html` with live status and Android / iPhone-iPad / desktop steps; a quiet install sheet (bottom sheet ≤ 600 px, centered card above) driven by `beforeinstallprompt`; `appinstalled` handling; 30-day dismissal and 7-day auto-show; drawer and footer entry points; manifest `id`, `start_url`, `scope`, `display_override`, `launch_handler` and `prefer_related_applications`.
+- **Offline shell:** new `sw.js` precaches the shell, includes, icons, manifest and `offline.html`; network-first navigations with a cached-page/offline fallback; stale-while-revalidate same-origin assets; cross-origin requests untouched. Added `worker-src 'self'` to both CSPs and `sw.js` is served `no-cache`.
+- **Docs and assets:** version 1.6.3 across HTML, CSS, JS, manifest and SW cache; `/install` added to `sitemap.xml`; README updated with the install and offline notes.
 
 ### 1.6.1
 - **Hulu logo:** the platform chip pointed at a `svgrepo.com` download that now returns 404; it uses the Wikimedia Commons logo instead, so all six platform marks load.

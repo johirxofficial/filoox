@@ -1,7 +1,7 @@
 /* ==========================================================================
    FilooX · app.js
    Movie & TV discovery app (TMDB powered).
-   v1.6.1 · redesigned, URL-routable, hardened.
+   v1.6.3 · redesigned, URL-routable, hardened.
    ========================================================================== */
 'use strict';
 
@@ -15,7 +15,7 @@ const CONFIG = {
     W500: FILOOX_CFG.W500 || 'https://image.tmdb.org/t/p/w500',
     W780: FILOOX_CFG.W780 || 'https://image.tmdb.org/t/p/w780',
     ORIG: FILOOX_CFG.ORIG || 'https://image.tmdb.org/t/p/original',
-    VERSION: (window.FILOOX && window.FILOOX.VERSION) || '1.6.1',
+    VERSION: (window.FILOOX && window.FILOOX.VERSION) || '1.6.3',
     PLACEHOLDER: 'data:image/svg+xml;utf8,' + encodeURIComponent(
         '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="300" height="450" fill="#16161c"/><text x="50%" y="50%" fill="#4a4a5c" font-family="sans-serif" font-size="20" text-anchor="middle" dominant-baseline="middle">No Poster</text></svg>'),
     /* Every provider below answered with a real player page on 2026-12-01
@@ -256,6 +256,13 @@ const App = {
         NavScroll.init();
         Search.init();
         Search.renderRecent();
+        // ?search=1 opens the field right away. Waiting for the home rails
+        // makes the bottom-nav Search tap feel dead on a slow connection.
+        const earlyParams = new URLSearchParams(location.search);
+        if (earlyParams.get('search') && !earlyParams.get('q')) {
+            Nav._searchOpenedEarly = true;
+            Nav.route('search');
+        }
         Modals.init();
         Rails.init();
         InfiniteScroll.init();
@@ -375,9 +382,19 @@ const Nav = {
         else if (key === 'tv') App.setType('tv');
         else if (key === 'watchlist') App.showWatchlist();
         else if (key === 'search') {
+            // The mobile panel lives inside the fixed header. If the header has
+            // auto-hidden on scroll, bring it back or the panel opens off-screen.
+            const nav = document.getElementById('navbar');
+            if (nav) nav.classList.remove('nav-hidden');
             const sw = document.getElementById('main-search-wrap');
             if (sw) sw.classList.add('mobile-open');
-            setTimeout(() => { const i = document.getElementById('search-input'); if (i) i.focus(); }, 80);
+            // Wait for the panel to be laid out, then measure and focus so the
+            // suggestion list lines up with the input on the very first tap.
+            setTimeout(() => {
+                Search.position();
+                const i = document.getElementById('search-input');
+                if (i) i.focus();
+            }, 60);
         }
     },
     syncActive(key) {
@@ -399,7 +416,10 @@ const Nav = {
         Url._silent = true;
         if (q) { Search.commit(q, true); }
         else if (list) { App.showWatchlist(); }
-        else if (search) { Nav.route('search'); }
+        else if (search) {
+            if (Nav._searchOpenedEarly) Nav._searchOpenedEarly = false;
+            else Nav.route('search');
+        }
         else if (collection) { Collections.open(parseInt(collection, 10), true); }
         else if (type) {
             App.setType(type);
@@ -451,6 +471,14 @@ const NavScroll = {
         window.addEventListener('scroll', () => {
             const y = window.scrollY;
             nav.classList.toggle('scrolled', y > 60);
+            // Keep the header (and the search panel it carries) on screen while
+            // someone is using search, even if they scroll the results behind it.
+            const sw = document.getElementById('main-search-wrap');
+            if (sw && sw.classList.contains('mobile-open')) {
+                nav.classList.remove('nav-hidden');
+                last = y;
+                return;
+            }
             if (y > last + 6 && y > 240) nav.classList.add('nav-hidden');
             else if (y < last - 6) nav.classList.remove('nav-hidden');
             last = y;
@@ -632,8 +660,11 @@ const Search = {
         const gap = 8;
         const edge = 12;
 
-        const width = Math.min(420, Math.max(240, vw - edge * 2));
-        let left = Math.round(br.right - wr.left - width);
+        // Match the suggestion panel to the search field exactly, and share its
+        // left edge. The field already stays inside the viewport, so this keeps
+        // the list aligned on both mobile (full-width panel) and desktop.
+        const width = Math.round(br.width);
+        let left = Math.round(br.left - wr.left);
         left = Math.max(Math.round(edge - wr.left), Math.min(left, Math.round(vw - edge - width - wr.left)));
 
         drop.style.width = width + 'px';
@@ -1244,13 +1275,19 @@ const Rails = {
             if (e.pointerType === 'touch' || e.button !== 0) return;
             if (el.scrollWidth <= el.clientWidth + 2) return;
             down = true; moved = false; startX = e.clientX; startLeft = el.scrollLeft;
-            el.classList.add('rail-dragging');
         });
 
         el.addEventListener('pointermove', e => {
             if (!down) return;
             const dx = e.clientX - startX;
-            if (Math.abs(dx) > 4) moved = true;
+            // Only enter drag mode after a deliberate move. Adding the class on
+            // pointerdown disabled pointer events on the buttons inside the
+            // rail, so a normal click never reached a server tab.
+            if (!moved && Math.abs(dx) > 6) {
+                moved = true;
+                el.classList.add('rail-dragging');
+            }
+            if (!moved) return;
             el.scrollLeft = startLeft - dx;
         });
 

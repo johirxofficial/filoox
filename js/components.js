@@ -128,9 +128,13 @@
         });
 
         // A tap anywhere else closes the panel; Escape does the same.
+        // Bottom-nav buttons are left to the app router: opening Search is
+        // handled there, and the other tabs close the panel themselves.
         document.addEventListener('click', function (e) {
             if (!wrap.classList.contains('mobile-open')) return;
             if (wrap.contains(e.target) || btn.contains(e.target)) return;
+            var navEl = e.target.closest ? e.target.closest('[data-app-nav]') : null;
+            if (navEl && navEl.getAttribute('data-app-nav') === 'search') return;
             setOpen(false);
         });
         document.addEventListener('keydown', function (e) {
