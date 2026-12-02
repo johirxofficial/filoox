@@ -1,7 +1,7 @@
 /* ==========================================================================
    FilooX · app.js
    Movie & TV discovery app (TMDB powered).
-   v1.6.0 · redesigned, URL-routable, hardened.
+   v1.6.1 · redesigned, URL-routable, hardened.
    ========================================================================== */
 'use strict';
 
@@ -15,7 +15,7 @@ const CONFIG = {
     W500: FILOOX_CFG.W500 || 'https://image.tmdb.org/t/p/w500',
     W780: FILOOX_CFG.W780 || 'https://image.tmdb.org/t/p/w780',
     ORIG: FILOOX_CFG.ORIG || 'https://image.tmdb.org/t/p/original',
-    VERSION: (window.FILOOX && window.FILOOX.VERSION) || '1.6.0',
+    VERSION: (window.FILOOX && window.FILOOX.VERSION) || '1.6.1',
     PLACEHOLDER: 'data:image/svg+xml;utf8,' + encodeURIComponent(
         '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="300" height="450" fill="#16161c"/><text x="50%" y="50%" fill="#4a4a5c" font-family="sans-serif" font-size="20" text-anchor="middle" dominant-baseline="middle">No Poster</text></svg>'),
     /* Every provider below answered with a real player page on 2026-12-01
@@ -145,7 +145,7 @@ const CONFIG = {
         { id: '337', name: 'Disney+',   code: 'disney',  region: 'IN', logo: 'https://upload.wikimedia.org/wikipedia/commons/3/3e/Disney%2B_logo.svg' },
         { id: '350', name: 'Apple TV+', code: 'apple',   region: 'US', logo: 'https://upload.wikimedia.org/wikipedia/commons/2/28/Apple_TV_Plus_Logo.svg', invert: true },
         { id: '531', name: 'Max',       code: 'max',     region: 'US', logo: 'https://upload.wikimedia.org/wikipedia/commons/c/ce/Max_logo.svg' },
-        { id: '15',  name: 'Hulu',      code: 'hulu',    region: 'US', logo: 'https://www.svgrepo.com/download/354004/hulu.svg' },
+        { id: '15',  name: 'Hulu',      code: 'hulu',    region: 'US', logo: 'https://upload.wikimedia.org/wikipedia/commons/f/f9/Hulu_logo_%282018%29.svg' },
         { id: '232', name: 'ZEE5',      code: 'zee5',    region: 'IN', color: '#9B30FF' },
         { id: '315', name: 'hoichoi',   code: 'hoichoi', region: 'IN', color: '#E91E63' },
         { id: '611', name: 'ULLU',      code: 'ullu',    region: 'IN', color: '#FF6B00' },

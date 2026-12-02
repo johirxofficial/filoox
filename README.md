@@ -2,7 +2,7 @@
 
 A movie & TV **discovery** front-end: browse what's new and what's good, add to a list, and press play. Plain HTML, CSS and JavaScript — no build step, no framework, nothing to install.
 
-> **Version:** 1.6.0 · **Data:** The Movie Database (TMDB) · **Playback:** eighteen third-party embed providers
+> **Version:** 1.6.1 · **Data:** The Movie Database (TMDB) · **Playback:** eighteen third-party embed providers
 
 ---
 
@@ -204,7 +204,7 @@ Then open `http://localhost:8080`.
 | Canonical domain, OG image | `<head>` of each page, `sitemap.xml`, `robots.txt` |
 | Contact address | `contact.html`, `dmca.html`, `js/components.js`, `includes/footer.html` |
 
-**Cache busting:** assets are referenced as `css/style.css?v=1.6.0` and `js/*.js?v=1.6.0`. Bump that query in every HTML file (and `FIL.VERSION`) whenever you edit CSS or JS — both Apache and the Cloudflare `_headers` file cache them for a year.
+**Cache busting:** assets are referenced as `css/style.css?v=1.6.1` and `js/*.js?v=1.6.1`. Bump that query in every HTML file (and `FIL.VERSION`) whenever you edit CSS or JS — both Apache and the Cloudflare `_headers` file cache them for a year.
 
 ### Before going live
 
@@ -229,6 +229,9 @@ Server tabs are a single scrollable row (wheel, drag, arrow keys) so 18 provider
 ---
 
 ## Changelog
+
+### 1.6.1
+- **Hulu logo:** the platform chip pointed at a `svgrepo.com` download that now returns 404; it uses the Wikimedia Commons logo instead, so all six platform marks load.
 
 ### 1.6.0
 - **Hosting:** removed the `_redirects` clean-URL rewrites that caused an infinite loop on Cloudflare Pages; the file now maps aliases only. `.htaccess` keeps clean URLs, a trailing-slash redirect, `/index.html` → `/`, the custom 404 page and the same security headers on Apache.
