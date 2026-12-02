@@ -17,31 +17,40 @@
 # HTML and anything not matched below revalidates on every request.
 # Fingerprinted-by-query assets. Bump ?v= when they change.
 /css/*
+  ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 
 /js/*
+  ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/*
+  ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 
 # Never serve host config or source maps as content.
 /_redirects
+  ! Cache-Control
   Cache-Control: no-store
 
 /_headers
+  ! Cache-Control
   Cache-Control: no-store
 
 /.htaccess
+  ! Cache-Control
   Cache-Control: no-store
 
 /manifest.webmanifest
   Content-Type: application/manifest+json
+  ! Cache-Control
   Cache-Control: public, max-age=3600
 
 /robots.txt
+  ! Cache-Control
   Cache-Control: public, max-age=3600
 
 /sitemap.xml
   Content-Type: application/xml
+  ! Cache-Control
   Cache-Control: public, max-age=3600
